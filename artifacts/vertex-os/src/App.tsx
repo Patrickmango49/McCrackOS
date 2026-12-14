@@ -6057,12 +6057,65 @@ function VerTubeSurface() {
   );
 }
 
+type McCrackifySourceMode = "original" | "second";
+
+function McCrackifySourceSurface({ onClose, onMinimize, onTrackChange }: {
+  onClose: () => void;
+  onMinimize: () => void;
+  onTrackChange: (track: { name: string; artist: string; artwork: string } | null) => void;
+}) {
+  const [source, setSource] = useState<McCrackifySourceMode>(() => {
+    const saved = storage.read<McCrackifySourceMode>("mccrackify-source-choice", "original");
+    return saved === "second" ? "second" : "original";
+  });
+  const chooseSource = (next: McCrackifySourceMode) => {
+    setSource(next);
+    storage.write("mccrackify-source-choice", next);
+  };
+  const tabStyle = (active: boolean): CSSProperties => ({
+    border: active ? "1px solid rgba(56,217,255,.55)" : "1px solid rgba(255,255,255,.09)",
+    background: active ? "rgba(16,174,210,.18)" : "rgba(255,255,255,.045)",
+    color: active ? "#b9f4ff" : "#aab4c1",
+    borderRadius: 999,
+    padding: "8px 13px",
+    fontSize: 12,
+    fontWeight: 700,
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+  });
+  return (
+    <div style={{ height: "100%", minHeight: 0, display: "flex", flexDirection: "column", background: "#090b10" }}>
+      <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "9px 13px", borderBottom: "1px solid rgba(255,255,255,.09)", background: "rgba(10,15,22,.96)" }}>
+        <span style={{ color: "#eaf7ff", fontSize: 12, fontWeight: 750, letterSpacing: ".04em" }}>MCCRACKIFY SOURCE</span>
+        <div role="group" aria-label="McCrackify music source" style={{ display: "flex", alignItems: "center", gap: 7 }}>
+          <button type="button" aria-pressed={source === "original"} onClick={() => chooseSource("original")} style={tabStyle(source === "original")}>Original Source</button>
+          <button type="button" aria-pressed={source === "second"} onClick={() => chooseSource("second")} style={tabStyle(source === "second")}>Second Source</button>
+        </div>
+      </div>
+      <div style={{ flex: "1 1 auto", minHeight: 0, position: "relative" }}>
+        {source === "second" ? (
+          <CinefySurface onClose={onClose} onMinimize={onMinimize} onTrackChange={onTrackChange} />
+        ) : (
+          <iframe
+            className="browser-frame"
+            src={appFallbackSrc("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/index.html")}
+            srcDoc={embeddedAppDocument("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/")}
+            title="McCrackify - Original Source"
+            allow="autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
 function renderWindowBody(id: AppId, settings: SystemSettings, updateSetting: (key: keyof SystemSettings | Partial<SystemSettings>, value?: boolean | string | TabHideImage[]) => void, faqOpen: number | null, setFaqOpen: (value: number | null) => void, lang: Lang, onLanguagePick: (language: Lang) => void, onPanic: () => void, onClose: (() => void) | null = null, onMinimize: (() => void) | null = null, onTrackChange: ((track: { name: string; artist: string; artwork: string } | null) => void) | null = null, translucent: boolean = false, onTranslucent: ((value: boolean) => void) | null = null, onApplyWallpaper: ((id: WallpaperId, target: "both" | "home" | "lock") => void) | null = null, appliedWallpaper: WallpaperId = "singularity", appliedLockWallpaper: WallpaperId = "singularity", onNotify: ((title: string, copy: string) => void) | null = null, wppInstalled: boolean = false, onInstallPicker: (() => void) | null = null, jarvisInstalled: boolean = false, onJarvisInstall: (() => void) | null = null, onFsociety: ((active: boolean) => void) | null = null, activeAccount: VertexAccount | null = null, onAvatarChange: ((avatar: string) => void) | null = null, onAccountChange: ((patch: { name?: string; email?: string; username?: string; bio?: string; banner?: string }) => void) | null = null, onSignOut: (() => void) | null = null) {
   if (id === "settings") return <SettingsSurface settings={settings} updateSetting={updateSetting} faqOpen={faqOpen} setFaqOpen={setFaqOpen} lang={lang} onLanguagePick={onLanguagePick} onPanic={onPanic} avatar={activeAccount?.avatar} accountName={activeAccount?.name} accountEmail={activeAccount?.email} accountUsername={activeAccount?.username} accountBio={activeAccount?.bio} accountBanner={activeAccount?.banner} onAvatarChange={onAvatarChange ?? undefined} onAccountChange={onAccountChange ?? undefined} onSignOut={onSignOut ?? undefined} appliedWallpaper={appliedWallpaper} appliedLockWallpaper={appliedLockWallpaper} onApplyWallpaper={onApplyWallpaper ?? undefined} onNotify={onNotify ?? undefined} translucent={translucent} onTranslucent={onTranslucent ?? undefined} />;
   if (id === "wallpaper-engine") return <WallEngineApp appliedHome={appliedWallpaper} appliedLock={appliedLockWallpaper} onApplyWallpaper={onApplyWallpaper ?? (() => {})} notify={onNotify ?? undefined} />;
   if (id === "gallery") return <GallerySurface />;
   if (id === "translucenttb") return <div className="window-surface"><div className="surface-kicker">{t("surf.translucent.kicker")}</div><h2 className="surface-title">{t("surf.translucent.title")}</h2><p className="surface-copy">{t("surf.translucent.body")}</p><div className="settings-list"><SettingToggle label={t("surf.translucent.enable")} help={t("surf.translucent.help")} value={translucent} onChange={(value) => onTranslucent?.(value)} /></div></div>;
-  if (id === "spicetify") return <iframe className="browser-frame" src={appFallbackSrc("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/index.html")} srcDoc={embeddedAppDocument("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/")} title="McCrackify" allow="autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />;
+  if (id === "spicetify") return <McCrackifySourceSurface onClose={onClose ?? (() => undefined)} onMinimize={onMinimize ?? (() => undefined)} onTrackChange={onTrackChange ?? (() => undefined)} />;
   const adRedir = settings.adblock && settings.adblockUrl.trim() ? settings.adblockUrl : null;
   if (id === "movies") return <iframe className="browser-frame" src={appFallbackSrc("apps/movies/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/movies/index.html")} srcDoc={embeddedAppDocument("apps/movies/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/movies/")} title="McCrackFlix" allow="autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />;
   if (id === "browser") return adRedir
