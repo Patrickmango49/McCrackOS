@@ -1043,7 +1043,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     function videoEmbedBase() { return playerSource === "nocookie" ? "https://www.youtube-nocookie.com/embed/" : "https://www.youtube.com/embed/"; }
     function applyPlayerSource(next) {
       playerSource = next === "nocookie" ? "nocookie" : "youtube";
-      try { localStorage.setItem("mccracktube-player-source", playerSource); localStorage.setItem("mccracktube-source-configured", "1"); } catch {}
+      try { localStorage.setItem("mccracktube-player-source", playerSource); } catch {}
       document.getElementById("youtubeSourceSetting").setAttribute("aria-pressed", String(playerSource === "youtube"));
       document.getElementById("noCookieSourceSetting").setAttribute("aria-pressed", String(playerSource === "nocookie"));
       if (currentVideo) playVideo(currentVideo);
@@ -1177,7 +1177,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     applyPlayerSource(playerSource);
     document.getElementById("youtubeSourceSetting").addEventListener("click", () => applyPlayerSource("youtube"));
     document.getElementById("noCookieSourceSetting").addEventListener("click", () => applyPlayerSource("nocookie"));
-    sourceWelcome.querySelectorAll("[data-initial-source]").forEach(button => button.addEventListener("click", () => { applyPlayerSource(button.dataset.initialSource); sourceWelcome.classList.add("hidden"); }));
+    sourceWelcome.querySelectorAll("[data-initial-source]").forEach(button => button.addEventListener("click", () => { applyPlayerSource(button.dataset.initialSource); try { localStorage.setItem("mccracktube-source-configured", "1"); } catch {} sourceWelcome.classList.add("hidden"); }));
     if (localStorage.getItem("mccracktube-source-configured") !== "1") sourceWelcome.classList.remove("hidden");
 
     function playVideo(video) {
