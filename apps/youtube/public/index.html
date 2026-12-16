@@ -687,7 +687,11 @@
     .settings-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px}
     .settings-heading h2{font-size:26px;letter-spacing:-.05em}
     .settings-description{color:#92a5bc;font-size:13px;line-height:1.6;margin-bottom:25px}
-    .settings-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(151,185,220,.2);color:#eef7ff;background:rgba(22,34,50,.8);cursor:pointer;font-size:20px}
+    .settings-close{width:38px;height:38px;border-radius:50%;border:1px solid #444;color:#f1f1f1;background:#272727;cursor:pointer;font-size:20px}
+    .settings-panel .player-action{border:1px solid #444;background:#272727;color:#f1f1f1}
+    .settings-panel .player-action[aria-pressed=true]{border-color:#f44;background:#3a2020;color:#fff}
+    .settings-panel .player-action:hover{background:#383838}
+    .settings-panel .player-action[aria-pressed=true]:hover{background:#512525}
     .settings-group{padding:18px 0;border-top:1px solid rgba(148,181,216,.13)}
     .settings-group h3{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:#86dff5;margin-bottom:14px}
     .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0}
@@ -1425,7 +1429,6 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
         resultsGrid.innerHTML = "";
         setTrendingHeadings();
         showStatus("Could not load trending videos right now. Try searching for something.", true);
-        showAllSourcesUnavailableNotice();
         return;
       }
 
@@ -1465,6 +1468,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
       const videoId = extractYouTubeId(query);
 
       if (videoId) {
+        document.getElementById("sourceFailureNotice")?.classList.add("hidden");
         playVideo({
           id: videoId,
           title: "Direct Video"
