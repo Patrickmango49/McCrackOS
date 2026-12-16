@@ -8120,3 +8120,42 @@ html:not([data-style="macos"]) .pinned-item .app-icon-img { border-radius: 19px;
 
 .ps5-boot-logo img { width:58px; height:58px; object-fit:contain; border-radius:14px; display:block; }
 .vs-console img.game-dock-icon { object-fit:contain; }
+
+/* McCrackify: monochrome is the default visual identity. */
+.cinefy-app:not(.colorful-mode) { --mc-accent:#f5f5f5; --mc-accent-soft:rgba(255,255,255,.13); background:#050505 !important; color:#f7f7f7 !important; }
+.cinefy-app:not(.colorful-mode) .cinefy-sidebar,.cinefy-app:not(.colorful-mode) .cinefy-main { background-color:#080808; }
+.cinefy-app:not(.colorful-mode) .cinefy-sidebar-brand span,.cinefy-app:not(.colorful-mode) .cinefy-nav.active,.cinefy-app:not(.colorful-mode) .cinefy-nav:hover,.cinefy-app:not(.colorful-mode) .cinefy-theme-active,.cinefy-app:not(.colorful-mode) .cinefy-lyrics-sync.synced { color:#fff !important; }
+.cinefy-app:not(.colorful-mode) .cinefy-nav.active { background:linear-gradient(110deg,rgba(255,255,255,.15),rgba(255,255,255,.045)); box-shadow:inset 2px 0 #fff; }
+.cinefy-app:not(.colorful-mode) .cinefy-splash { background:radial-gradient(ellipse at 50% 28%,#242424 0%,#090909 46%,#000 100%) !important; }
+.cinefy-app:not(.colorful-mode) .cinefy-splash::before { background:radial-gradient(62% 46% at 50% 40%,rgba(255,255,255,.16),transparent 72%); }
+.cinefy-app:not(.colorful-mode) .cinefy-splash-logo { filter:grayscale(1) brightness(1.18) drop-shadow(0 0 30px rgba(255,255,255,.22)); }
+.cinefy-app:not(.colorful-mode) .cinefy-splash-bar > span { background:linear-gradient(90deg,#666,#fff,#a3a3a3,#fff) !important; }
+.cinefy-app:not(.colorful-mode) .cinefy-splash-line::after { background:#fff; }
+.cinefy-app:not(.colorful-mode) .cinefy-splash-bar::after { background:linear-gradient(90deg,transparent,rgba(255,255,255,.48),transparent); }
+.cinefy-app:not(.colorful-mode) .cinefy-hero { background:radial-gradient(ellipse at 80% 15%,rgba(255,255,255,.18),transparent 42%),linear-gradient(120deg,#242424,#101010 56%,#050505) !important; border:1px solid rgba(255,255,255,.13); }
+.cinefy-app:not(.colorful-mode) .cinefy-hero-kicker,.cinefy-app:not(.colorful-mode) .cinefy-section-heading span { color:#c8c8c8; }
+.cinefy-app:not(.colorful-mode) .cinefy-hero-play,.cinefy-app:not(.colorful-mode) .cinefy-play-all,.cinefy-app:not(.colorful-mode) .cinefy-pl-create,.cinefy-app:not(.colorful-mode) .cinefy-market-cta,.cinefy-app:not(.colorful-mode) .cinefy-market-install,.cinefy-app:not(.colorful-mode) .cinefy-theme-apply { color:#080808 !important; background:linear-gradient(135deg,#fff,#bdbdbd) !important; border-color:#fff !important; }
+.cinefy-app:not(.colorful-mode) .cinefy-nav:hover,.cinefy-app:not(.colorful-mode) .cinefy-lib-add:hover,.cinefy-app:not(.colorful-mode) .cinefy-market-cat.active,.cinefy-app:not(.colorful-mode) .cinefy-market-install:hover,.cinefy-app:not(.colorful-mode) .cinefy-theme-apply:hover { background:linear-gradient(120deg,#303030,#171717) !important; color:#fff !important; }
+.cinefy-app:not(.colorful-mode) .cinefy-progress input,.cinefy-app:not(.colorful-mode) .cinefy-volume input { accent-color:#fff; }
+.cinefy-app:not(.colorful-mode) .cinefy-progress > span,.cinefy-app:not(.colorful-mode) .cinefy-lyrics-sync.synced::before,.cinefy-app:not(.colorful-mode) .cinefy-eq span { background:#fff; }
+.cinefy-app:not(.colorful-mode) .cinefy-market-featured,.cinefy-app:not(.colorful-mode) .cinefy-market-card,.cinefy-app:not(.colorful-mode) .cinefy-customization-option { border-color:rgba(255,255,255,.16); background:linear-gradient(145deg,#171717,#0a0a0a); }
+.cinefy-app:not(.colorful-mode) .cinefy-market-cat.active { color:#fff; border-color:#fff; }
+.cinefy-app:not(.colorful-mode) .cinefy-shelf-card.on,.cinefy-app:not(.colorful-mode) .cinefy-track-row.playing { outline:1px solid rgba(255,255,255,.6); background:rgba(255,255,255,.09); }
+.cinefy-app:not(.colorful-mode) .cinefy-customization-option.selected { border-color:#fff; box-shadow:0 0 0 1px #fff,0 12px 32px rgba(255,255,255,.08); }
+.cinefy-customization { display:grid; gap:20px; max-width:900px; }
+.cinefy-customization-intro { padding:22px; border:1px solid rgba(255,255,255,.12); border-radius:18px; background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.015)); }
+.cinefy-customization-kicker { color:#aaa; font-size:10px; font-weight:800; letter-spacing:.17em; }
+.cinefy-customization-intro h3 { margin:9px 0 6px; font-size:22px; }
+.cinefy-customization-intro p { max-width:620px; margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+.cinefy-customization-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.cinefy-customization-option { display:flex; align-items:center; gap:13px; min-width:0; padding:14px; text-align:left; border:1px solid rgba(255,255,255,.13); border-radius:16px; background:rgba(255,255,255,.035); color:inherit; cursor:pointer; transition:border-color .18s,background .18s,box-shadow .18s,transform .18s; }
+.cinefy-customization-option:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.45); }
+.cinefy-customization-option.selected { border-color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.8); background:rgba(255,255,255,.1); }
+.cinefy-customization-option > span:nth-child(2) { display:grid; gap:5px; flex:1; }
+.cinefy-customization-option strong { font-size:13px; }
+.cinefy-customization-option small { color:var(--muted); font-size:11px; line-height:1.45; }
+.cinefy-customization-preview { width:68px; height:54px; flex:0 0 auto; border-radius:11px; border:1px solid rgba(255,255,255,.18); }
+.monochrome-preview { background:linear-gradient(135deg,#050505,#777,#fff); }
+.colorful-preview { background:linear-gradient(125deg,#1ed760,#38bdf8 48%,#8b5cf6); }
+.cinefy-app.colorful-mode .cinefy-customization-option.selected { border-color:#1ed760; box-shadow:0 0 0 1px #1ed760; }
+@media(max-width:720px) { .cinefy-customization-options { grid-template-columns:1fr; } }
