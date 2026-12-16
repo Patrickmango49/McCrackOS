@@ -695,7 +695,9 @@ function updateCurrent(song){updateMediaSession(song);$('#current-title').textCo
     }
     if(searchToken!==state.searchToken)return;
     if(list.length){
-      state.searchResults=list;$('#search-status').textContent='YouTube results for “'+query+'” · full-length playback when embedding is allowed';renderCards(list,$('#results'));loadArtwork(list,query);return;
+      state.searchResults=list;
+      $('#search-status').textContent=musicBackendSource==='second'?'Full-length songs from Second Source · direct playback':'YouTube results for “'+query+'” · full-length playback when embedding is allowed';
+      renderCards(list,$('#results'));loadArtwork(list,query);return;
     }
     // Last-resort catalog: Apple's public search API provides real track names, artwork and playable previews.
     $('#search-status').textContent='Video search is unavailable — trying song previews…';
