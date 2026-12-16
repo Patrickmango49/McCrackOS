@@ -976,7 +976,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     const PIPED_TIMEOUT=9000;
     let backendSource=localStorage.getItem("mccracktube-backend-source")==="second"?"second":"mccrack";
     const pipedCache=new Map();
-    function pipedVideoId(url){const match=/(?:[?&]v=|\\/shorts\\/|\\/embed\\/|youtu\\.be\\/)([A-Za-z0-9_-]{6,})/.exec(url||"");return match?match[1]:"";}
+    function pipedVideoId(url){const match=/(?:[?&]v=|\/shorts\/|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(url||"");return match?match[1]:"";}
     function mapPipedVideo(item){
       const id=pipedVideoId(item.url)||(item.url&&item.url.match(/[A-Za-z0-9_-]{11}/)?.[0])||"";
       const duration=Number(item.duration);
