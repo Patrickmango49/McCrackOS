@@ -879,6 +879,22 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
 .source-welcome-section{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}.source-welcome-section strong{display:block;font-size:12px;color:#dcecf7;margin-bottom:8px}.source-welcome-section p{margin:0 0 8px;font-size:12px}
 .source-welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.source-welcome-actions button{border:1px solid rgba(56,217,255,.4);border-radius:12px;padding:12px;background:rgba(56,217,255,.12);color:#dffaff;font-weight:750;cursor:pointer}
 
+  /* Clear, persistent feedback for selected navigation and customization controls. */
+    button { -webkit-tap-highlight-color: rgba(255,255,255,.16); }
+    button:focus-visible { outline:2px solid #fff !important; outline-offset:3px; }
+    button:active { filter:brightness(1.22); transform:translateY(1px); }
+    button[aria-pressed="true"], button[aria-selected="true"], button[aria-checked="true"],
+    button.selected, button.is-active, button.active, button.on {
+      border-color:var(--focus) !important;
+      background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.07)) !important;
+      color:#fff !important;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 2px rgba(255,255,255,.08);
+    }
+    .yt-side-link.active { background:#292929 !important; color:#fff !important; border:1px solid #555 !important; box-shadow:inset 3px 0 #fff,0 5px 18px #0006 !important; }
+    .settings-panel button[aria-pressed="true"], .settings-panel .player-action[aria-pressed="true"] { border-color:#fff !important; background:linear-gradient(135deg,#343434,#1b1b1b) !important; color:#fff !important; }
+    .accent-swatch[aria-pressed="true"] { outline:3px solid #fff !important; outline-offset:3px; box-shadow:0 0 0 5px rgba(255,255,255,.16); }
+    .setting-switch[aria-checked="true"] { box-shadow:0 0 0 3px rgba(255,255,255,.14); }
+    .nav-btn[aria-pressed="true"], .nav-btn.active { background:#303030 !important; border-color:#777 !important; color:#fff !important; }
   </style>
 </head>
 <body>
@@ -1124,6 +1140,14 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
       shortsFeed.querySelectorAll(".short-frame").forEach(frame => { const id=frame.dataset.videoId; if(!id)return; frame.dataset.baseSrc=videoEmbedBase()+encodeURIComponent(id)+"?mute=1&controls=1&rel=0&playsinline=1"; frame.dataset.activeSrc=""; });
       const activeShort=shortsFeed.querySelector(".short-item.active"); if(activeShort) activateShortFrame(activeShort);
     }
+    document.getElementById("ytSidebar")?.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const clicked = target.closest(".yt-side-link");
+      if (!clicked) return;
+      document.querySelectorAll(".yt-side-link").forEach((item) => item.classList.toggle("active", item === clicked));
+    });
+
     const shortsModeBtn = document.getElementById("shortsModeBtn");
     const backToVideosBtn = document.getElementById("backToVideosBtn");
     const shortsSection = document.getElementById("shortsSection");
