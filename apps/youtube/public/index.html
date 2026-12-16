@@ -863,7 +863,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
           </svg>
         </button>
       </form>
-      <div class="header-actions"><button id="shortsModeBtn" class="nav-btn" type="button" aria-label="Open Shorts mode">Shorts</button><button id="settingsOpenBtn" class="nav-btn" type="button" aria-label="Open settings">Settings</button></div>
+      <div class="header-actions"><button id="playerSourceBtn" class="nav-btn" type="button" aria-label="Switch video player source">Source: YouTube</button><button id="shortsModeBtn" class="nav-btn" type="button" aria-label="Open Shorts mode">Shorts</button><button id="settingsOpenBtn" class="nav-btn" type="button" aria-label="Open settings">Settings</button></div>
     </div>
   </header>
 <aside class="yt-sidebar" id="ytSidebar" aria-label="Main navigation">
@@ -1030,6 +1030,10 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     const playerSection = document.getElementById("playerSection");
     const playerFrame = document.getElementById("playerFrame");
     const playerTitle = document.getElementById("playerTitle");
+    const playerSourceBtn = document.getElementById("playerSourceBtn");
+    let playerSource = localStorage.getItem("mccracktube-player-source") === "nocookie" ? "nocookie" : "youtube";
+    function videoEmbedBase() { return playerSource === "nocookie" ? "https://www.youtube-nocookie.com/embed/" : "https://www.youtube.com/embed/"; }
+    function updatePlayerSourceButton() { if (playerSourceBtn) playerSourceBtn.textContent = playerSource === "nocookie" ? "Source: No Cookie" : "Source: YouTube"; }
     const shortsModeBtn = document.getElementById("shortsModeBtn");
     const backToVideosBtn = document.getElementById("backToVideosBtn");
     const shortsSection = document.getElementById("shortsSection");
@@ -1154,10 +1158,26 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
       for (let i = 0; i < count; i += 1) container.appendChild(makeSkeleton());
     }
 
+    updatePlayerSourceButton();
+    playerSourceBtn?.addEventListener("click", () => {
+      playerSource = playerSource === "youtube" ? "nocookie" : "youtube";
+      try { localStorage.setItem("mccracktube-player-source", playerSource); } catch {}
+      updatePlayerSourceButton();
+      if (currentVideo) playVideo(currentVideo);
+      shortsFeed.querySelectorAll(".short-frame").forEach((frame) => {
+        const id = frame.dataset.videoId;
+        if (!id) return;
+        frame.dataset.baseSrc = videoEmbedBase() + encodeURIComponent(id) + "?mute=1&controls=1&rel=0&playsinline=1";
+        frame.dataset.activeSrc = "";
+      });
+      const activeShort = shortsFeed.querySelector(".short-item.active");
+      if (activeShort) activateShortFrame(activeShort);
+    });
+
     function playVideo(video) {
       if (!video || !video.id) return;
       currentVideo = video;
-      playerFrame.src = "https://www.youtube.com/embed/" + encodeURIComponent(video.id) + "?autoplay=1&rel=0&playsinline=1";
+      playerFrame.src = videoEmbedBase() + encodeURIComponent(video.id) + "?autoplay=1&rel=0&playsinline=1";
       playerTitle.textContent = video.title || "Now playing";
       playerSection.classList.remove("hidden");
       updateSaveButton();
@@ -1214,7 +1234,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
       const item=document.createElement("article");item.className="short-item";
       const frame=document.createElement("iframe");frame.className="short-frame";frame.title=video.title||"Short video";
       frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;frame.loading="lazy";
-      frame.dataset.baseSrc="https://www.youtube.com/embed/"+encodeURIComponent(video.id)+"?mute=1&controls=1&rel=0&playsinline=1";frame.src="about:blank";
+      frame.dataset.videoId=video.id;frame.dataset.baseSrc=videoEmbedBase()+encodeURIComponent(video.id)+"?mute=1&controls=1&rel=0&playsinline=1";frame.src="about:blank";
       const overlay=document.createElement("div");overlay.className="short-overlay";
       const title=document.createElement("div");title.className="short-title";title.textContent=video.title||"Untitled video";
       const source=document.createElement("div");source.className="short-query";source.textContent=[video.durationLabel || (video.durationSeconds + "s"),video.portraitHint ? "Portrait" : "Short", "From: "+(video.sourceQuery||"discovery")].filter(Boolean).join(" · ");overlay.append(title,source);
