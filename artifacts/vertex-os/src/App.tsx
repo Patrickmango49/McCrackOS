@@ -76,7 +76,7 @@ function embeddedAppDocument(path: string, remoteBase: string): string | undefin
 }
 const MCC_LOGO_URL = "https://raw.githubusercontent.com/Patrickmango49/McCrack/refs/heads/main/assets/icons/favicon.png";
 const BROWSER_APP_ICON = asset("images/browser-icon.svg");
-const MCC_CRACKIFY_ICON = "https://cdn.simpleicons.org/spotify/1DB954";
+const MCC_CRACKIFY_ICON = appFallbackSrc("apps/music/web/logo.png", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/logo.png");
 const MESSAGES_APP_ICON = "https://upload.wikimedia.org/wikipedia/commons/8/85/Messages_2025_logo.jpg";
 const YOUTUBE_APP_ICON = "https://cdn.simpleicons.org/youtube/FF0033";
 const NETFLIX_APP_ICON = "https://cdn.simpleicons.org/netflix/E50914";
@@ -791,7 +791,7 @@ type MarketCategory = "extensions" | "themes" | "snippets";
 type MarketItem = { id: string; name: string; by: string; version: string; desc: string; category: MarketCategory; glyph: "theme" | "extension" | "snippet"; color: string; art?: string };
 type HazyConfig = { enabled: boolean; custom: boolean; url: string; colorOn: boolean; color: string; tint: number; blur: number; contrast: number; saturation: number; brightness: number; size: number };
 const DEFAULT_HAZY: HazyConfig = { enabled: true, custom: false, url: "", colorOn: false, color: "#8b5cf6", tint: 0.28, blur: 0, contrast: 104, saturation: 114, brightness: 88, size: 1 };
-type McCrackifyTab = "home" | "search" | "liked" | "playlist" | "marketplace" | "hazy" | "nowplaying";
+type McCrackifyTab = "home" | "search" | "liked" | "playlist" | "marketplace" | "customization" | "hazy" | "nowplaying";
 type Playlist = { id: number; name: string; trackIds: number[] };
 type TrackCache = Record<number, CinefyTrack>;
 type LyricLine = { time: number; text: string };
@@ -6057,10 +6057,13 @@ function VerTubeSurface() {
   );
 }
 
-function McCrackifySourceSurface(_props: {
+function McCrackifySourceSurface({ onClose, onMinimize, onTrackChange }: {
   onClose: () => void;
   onMinimize: () => void;
   onTrackChange: (track: { name: string; artist: string; artwork: string } | null) => void;
+}) {
+  // McCrackify now runs directly on the Vertex music player surface.
+  return <CinefySurface onClose={onClose} onMinimize={onMinimize} onTrackChange={onTrackChange} />;
 }) {
   // One unified McCrackify interface now contains both the classic player and
   // Vertex music features. Source selection lives inside the app's Settings.
@@ -7188,6 +7191,7 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
   const [marketQuery, setMarketQuery] = useState("");
   const [marketCategory, setMarketCategory] = useState<MarketCategory>("themes");
   const [activeTheme, setActiveTheme] = useState<"default" | "hazy" | "starry-nights">(() => storage.read("cinefy-active-theme", "default"));
+  const [colorfulMode, setColorfulMode] = useState<boolean>(() => Boolean(storage.read("cinefy-colorful-mode", false)));
   const [splash, setSplash] = useState(true);
   const [splashPhase, setSplashPhase] = useState<"reveal" | "loading" | "done">("reveal");
   const [splashProgress, setSplashProgress] = useState(0);
@@ -8006,7 +8010,7 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
     return <div className="cinefy-track-list">{list.map((track, i) => <TrackRow key={track.trackId} track={track} index={i + 1} showRemove={showRemove} />)}</div>;
   }
 
-  return <div className={`cinefy-surface cinefy-app ${hazyActive ? "hazy-app" : ""} ${starryActive ? "starry-night" : ""}`}>
+  return <div className={`cinefy-surface cinefy-app ${colorfulMode ? "colorful-mode" : ""} ${hazyActive ? "hazy-app" : ""} ${starryActive ? "starry-night" : ""}`}>
     {splash && <div className={`cinefy-splash ${splashPhase}`} data-testid="cinefy-splash" aria-label="McCrackify loading" onClick={skipSplash}>
       <img className="cinefy-splash-logo" src={MCC_CRACKIFY_ICON} alt="McCrackify" />
       <div className="cinefy-splash-load">
@@ -8049,6 +8053,7 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
         <button className={`cinefy-nav ${tab === "home" ? "active" : ""}`} onClick={() => setTab("home")}><LayoutGrid size={18} /> {t("sp.home")}</button>
         <button className={`cinefy-nav ${tab === "search" ? "active" : ""}`} onClick={() => setTab("search")}><Compass size={18} /> {t("sp.search")}</button>
         <button className={`cinefy-nav ${tab === "marketplace" ? "active" : ""}`} onClick={() => setTab("marketplace")} data-testid="button-market-nav"><img className="cinefy-nav-logo" src={asset("images/marketplace-logo.svg")} alt="" /> {t("sp.marketplace")}</button>
+        <button className={`cinefy-nav ${tab === "customization" ? "active" : ""}`} onClick={() => setTab("customization")}><Paintbrush size={18} /> Customization</button>
         {installed.includes("hazy-astromations") && <button className={`cinefy-nav ${tab === "hazy" ? "active" : ""}`} onClick={() => setTab("hazy")}><Settings2 size={18} /> {t("sp.hazySettings")}</button>}
         <div className="cinefy-lib-header"><span>{t("sp.yourLibrary")}</span><button className="cinefy-lib-add" onClick={() => setShowNewPlaylist(!showNewPlaylist)} aria-label={t("sp.createPlaylistAria")}>+</button></div>
         {showNewPlaylist && <div className="cinefy-new-playlist">
@@ -8073,6 +8078,7 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
             {tab === "liked" && <h2 className="cinefy-page-title">♥ {t("sp.likedSongs")}</h2>}
             {tab === "playlist" && <h2 className="cinefy-page-title">{playlists.find((p) => p.id === activePlaylistId)?.name || t("sp.playlist")}</h2>}
             {tab === "marketplace" && <h2 className="cinefy-page-title"><img className="cinefy-nav-logo cinefy-page-logo" src={asset("images/marketplace-logo.svg")} alt="" />{t("sp.marketplace")}</h2>}
+            {tab === "customization" && <h2 className="cinefy-page-title"><Paintbrush size={20} /> Customization</h2>}
             {tab === "hazy" && <h2 className="cinefy-page-title"><Sparkles size={20} className="cinefy-hazy-title-icon" /> {t("sp.hazySettings")}</h2>}
             {tab === "nowplaying" && <h2 className="cinefy-page-title"><Music2 size={20} /> {t("sp.nowPlaying")}</h2>}
           </div>
@@ -8136,6 +8142,26 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
               {plTracks.length > 0 && <TrackList list={plTracks} showRemove={{ playlistId: pl.id }} />}
             </>; })()}
           </section>}
+
+          {tab === "customization" && <section className="cinefy-customization">
+            <div className="cinefy-customization-intro">
+              <span className="cinefy-customization-kicker">PERSONALIZE YOUR PLAYER</span>
+              <h3>Choose your McCrackify look</h3>
+              <p>Switch between the clean monochrome McCrackify finish and the original colorful Spicetify-inspired appearance.</p>
+            </div>
+            <div className="cinefy-customization-options">
+              <button type="button" className={`cinefy-customization-option ${!colorfulMode ? "selected" : ""}`} aria-pressed={!colorfulMode} onClick={() => { setColorfulMode(false); storage.write("cinefy-colorful-mode", false); }}>
+                <span className="cinefy-customization-preview monochrome-preview" />
+                <span><strong>Monochrome</strong><small>Black, white, silver gradients · Default</small></span>
+                {!colorfulMode && <Check size={18} />}
+              </button>
+              <button type="button" className={`cinefy-customization-option ${colorfulMode ? "selected" : ""}`} aria-pressed={colorfulMode} onClick={() => { setColorfulMode(true); storage.write("cinefy-colorful-mode", true); }}>
+                <span className="cinefy-customization-preview colorful-preview" />
+                <span><strong>Colorful Spicetify</strong><small>Restore the original vibrant colors and accents</small></span>
+                {colorfulMode && <Check size={18} />}
+              </button>
+            </div>
+          </section>
 
           {tab === "marketplace" && <section className="cinefy-market">
             <div className="cinefy-market-installed">
