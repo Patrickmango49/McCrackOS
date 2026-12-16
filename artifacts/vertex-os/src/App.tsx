@@ -6057,42 +6057,21 @@ function VerTubeSurface() {
   );
 }
 
-type McCrackifySourceMode = "original" | "second";
-
-function McCrackifySourceSurface({ onClose, onMinimize, onTrackChange }: {
+function McCrackifySourceSurface(_props: {
   onClose: () => void;
   onMinimize: () => void;
   onTrackChange: (track: { name: string; artist: string; artwork: string } | null) => void;
 }) {
-  const [source, setSource] = useState<McCrackifySourceMode>(() => storage.read<McCrackifySourceMode>("mccrackify-source-choice", "original") === "second" ? "second" : "original");
-  const [showPicker, setShowPicker] = useState(() => !storage.read<boolean>("mccrackify-source-configured", false));
-  const [showSettings, setShowSettings] = useState(false);
-  const chooseSource = (next: McCrackifySourceMode) => {
-    setSource(next); storage.write("mccrackify-source-choice", next); storage.write("mccrackify-source-configured", true);
-  };
-  const btnStyle = (active: boolean): CSSProperties => ({ border: active ? "1px solid rgba(56,217,255,.6)" : "1px solid rgba(255,255,255,.12)", background: active ? "rgba(16,174,210,.2)" : "rgba(255,255,255,.055)", color: active ? "#c5f6ff" : "#c3ccd6", borderRadius: 12, padding: "10px 15px", fontSize: 13, fontWeight: 750, cursor: "pointer", whiteSpace: "nowrap" });
-  const overlay: CSSProperties = { position: "absolute", inset: 0, zIndex: 8, display: "grid", placeItems: "center", padding: 20, background: "rgba(3,7,12,.82)", backdropFilter: "blur(18px)" };
-  const panel: CSSProperties = { width: "min(440px,100%)", padding: 22, borderRadius: 22, border: "1px solid rgba(95,218,255,.22)", background: "linear-gradient(145deg,rgba(18,29,42,.98),rgba(8,12,19,.98))", boxShadow: "0 24px 80px rgba(0,0,0,.48)", color: "#eef9ff" };
-  const choices = <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 18 }}>
-    <button type="button" aria-pressed={source === "original"} onClick={() => { chooseSource("original"); setShowPicker(false); setShowSettings(false); }} style={btnStyle(source === "original")}>McCrack Source</button>
-    <button type="button" aria-pressed={source === "second"} onClick={() => { chooseSource("second"); setShowPicker(false); setShowSettings(false); }} style={btnStyle(source === "second")}>Second Source</button>
-  </div>;
-  return <div style={{ height: "100%", minHeight: 0, display: "flex", flexDirection: "column", background: "#090b10", position: "relative" }}>
-    <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, padding: "8px 12px", borderBottom: "1px solid rgba(255,255,255,.08)", background: "rgba(10,15,22,.96)" }}>
-      <span style={{ marginRight: "auto", color: "#eaf7ff", fontSize: 12, fontWeight: 750 }}>McCrackify</span><span style={{ color: "#9eacba", fontSize: 11 }}>{source === "original" ? "McCrack Source" : "Second Source"}</span>
-      <button type="button" onClick={() => setShowSettings(true)} style={{ ...btnStyle(false), padding: "7px 12px" }}>Settings</button>
-    </div>
-    <div style={{ flex: "1 1 auto", minHeight: 0, position: "relative" }}>
-      {source === "second" ? <CinefySurface onClose={onClose} onMinimize={onMinimize} onTrackChange={onTrackChange} /> : <iframe key="mccrackify-original-source" className="browser-frame" src={appFallbackSrc("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/index.html")} srcDoc={embeddedAppDocument("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/")} title="McCrackify - McCrack Source" allow="autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />}
-      {(showPicker || showSettings) && <div style={overlay} role="dialog" aria-modal="true" aria-label="McCrackify source settings"><div style={panel}>
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".13em", color: "#75ddf5" }}>{showPicker ? "FIRST-TIME SETUP" : "APP SETTINGS"}</div>
-        <h2 style={{ margin: "9px 0 5px", fontSize: 22 }}>Choose your music source</h2>
-        <p style={{ margin: 0, color: "#aebdca", fontSize: 13, lineHeight: 1.55 }}>Choose the search and playback experience. You can change this later in Settings.</p>
-        {choices}
-        {showSettings && <button type="button" onClick={() => setShowSettings(false)} style={{ ...btnStyle(false), width: "100%", marginTop: 12 }}>Done</button>}
-      </div></div>}
-    </div>
-  </div>;
+  // One unified McCrackify interface now contains both the classic player and
+  // Vertex music features. Source selection lives inside the app's Settings.
+  return <iframe
+    className="browser-frame"
+    src={appFallbackSrc("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/index.html")}
+    srcDoc={embeddedAppDocument("apps/music/web/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/")}
+    title="McCrackify"
+    allow="autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture"
+    allowFullScreen
+  />;
 }
 
 function renderWindowBody(id: AppId, settings: SystemSettings, updateSetting: (key: keyof SystemSettings | Partial<SystemSettings>, value?: boolean | string | TabHideImage[]) => void, faqOpen: number | null, setFaqOpen: (value: number | null) => void, lang: Lang, onLanguagePick: (language: Lang) => void, onPanic: () => void, onClose: (() => void) | null = null, onMinimize: (() => void) | null = null, onTrackChange: ((track: { name: string; artist: string; artwork: string } | null) => void) | null = null, translucent: boolean = false, onTranslucent: ((value: boolean) => void) | null = null, onApplyWallpaper: ((id: WallpaperId, target: "both" | "home" | "lock") => void) | null = null, appliedWallpaper: WallpaperId = "singularity", appliedLockWallpaper: WallpaperId = "singularity", onNotify: ((title: string, copy: string) => void) | null = null, wppInstalled: boolean = false, onInstallPicker: (() => void) | null = null, jarvisInstalled: boolean = false, onJarvisInstall: (() => void) | null = null, onFsociety: ((active: boolean) => void) | null = null, activeAccount: VertexAccount | null = null, onAvatarChange: ((avatar: string) => void) | null = null, onAccountChange: ((patch: { name?: string; email?: string; username?: string; bio?: string; banner?: string }) => void) | null = null, onSignOut: (() => void) | null = null) {
