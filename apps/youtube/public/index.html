@@ -853,6 +853,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
 .source-welcome{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(2,6,12,.78);backdrop-filter:blur(16px)}.source-welcome.hidden{display:none}
 .source-welcome-card{width:min(440px,100%);padding:24px;border:1px solid rgba(56,217,255,.24);border-radius:22px;background:linear-gradient(145deg,#142333,#090e16);box-shadow:0 24px 80px rgba(0,0,0,.5)}
 .source-welcome-card h2{margin:8px 0;font-size:24px}.source-welcome-card p{color:#aebdca;font-size:13px;line-height:1.55}
+.source-welcome-section{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}.source-welcome-section strong{display:block;font-size:12px;color:#dcecf7;margin-bottom:8px}.source-welcome-section p{margin:0 0 8px;font-size:12px}
 .source-welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.source-welcome-actions button{border:1px solid rgba(56,217,255,.4);border-radius:12px;padding:12px;background:rgba(56,217,255,.12);color:#dffaff;font-weight:750;cursor:pointer}
 
   </style>
@@ -942,7 +943,8 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     </section>
 
 
-  <div id="sourceWelcome" class="source-welcome hidden" role="dialog" aria-modal="true" aria-labelledby="sourceWelcomeTitle"><div class="source-welcome-card"><div class="eyebrow">FIRST-TIME SETUP</div><h2 id="sourceWelcomeTitle">Choose your video source</h2><p>You can switch this any time later from McCrackTube Settings.</p><div class="source-welcome-actions"><button type="button" data-initial-source="youtube">YouTube</button><button type="button" data-initial-source="nocookie">No Cookie</button></div></div></div>
+  <div id="sourceWelcome" class="source-welcome hidden" role="dialog" aria-modal="true" aria-labelledby="sourceWelcomeTitle"><div class="source-welcome-card"><div class="eyebrow">FIRST-TIME SETUP</div><h2 id="sourceWelcomeTitle">Choose your video source</h2><p>You can switch this any time later from McCrackTube Settings.</p><div class="source-welcome-actions"><button type="button" data-initial-source="youtube">YouTube</button><button type="button" data-initial-source="nocookie">No Cookie</button></div>
+      <div class="source-welcome-section"><strong>Search & discovery source</strong><p>Choose which backend finds videos and Shorts.</p><div class="source-welcome-actions"><button type="button" data-backend-source="mccrack">McCrack Source</button><button type="button" data-backend-source="second">Second Source</button></div></div></div></div>
   <div id="settingsBackdrop" class="settings-backdrop" aria-hidden="true"><aside class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="settings-heading"><div><h2 id="settingsTitle">Your experience</h2></div><button id="settingsCloseBtn" class="settings-close" type="button" aria-label="Close settings">×</button></div>
     <p class="settings-description">Make McCrackTube feel like yours. Preferences stay in this browser on this device.</p>
@@ -954,6 +956,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     </section>
     <section class="settings-group"><h3>Playback & accessibility</h3>
       <div class="setting-row"><div><span class="setting-label">Video player source</span><span class="setting-help">Choose the YouTube embed privacy mode</span></div><div class="source-options" role="group" aria-label="Video player source"><button id="youtubeSourceSetting" class="player-action" type="button" aria-pressed="true">YouTube</button><button id="noCookieSourceSetting" class="player-action" type="button" aria-pressed="false">No Cookie</button></div></div>
+      <div class="setting-row"><div><span class="setting-label">Search & discovery source</span><span class="setting-help">Choose which backend provides video results and Shorts</span></div><div class="source-options" role="group" aria-label="Search and discovery source"><button id="mccrackBackendSetting" class="player-action" type="button" aria-pressed="true">McCrack Source</button><button id="secondBackendSetting" class="player-action" type="button" aria-pressed="false">Second Source</button></div></div>
       <div class="setting-row"><div><span class="setting-label">Shorts autoplay</span><span class="setting-help">Start the selected short automatically</span></div><button id="autoplaySetting" class="setting-switch" type="button" role="switch" aria-checked="true"></button></div>
       <div class="setting-row"><div><span class="setting-label">Reduce motion</span><span class="setting-help">Disable most interface animation</span></div><button id="motionSetting" class="setting-switch" type="button" role="switch" aria-checked="false"></button></div>
       <div class="setting-row"><div><span class="setting-label">Shorts navigation</span><span class="setting-help">Choose navigation controls</span></div><select id="shortsNavSetting" class="setting-control"><option value="all">All controls</option><option value="buttons">Buttons only</option><option value="swipe">Swipe + keyboard</option></select></div>
@@ -969,6 +972,53 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
 
     const SETTINGS_KEY="mccracktube-settings-v2",SAVED_VIDEOS_KEY="mccracktube-watch-later-v1";
     const API_BASE="https://mccracktube.onrender.com";
+    const PIPED_APIS=["https://pipedapi.ducks.party","https://api.piped.private.coffee"];
+    const PIPED_TIMEOUT=9000;
+    let backendSource=localStorage.getItem("mccracktube-backend-source")==="second"?"second":"mccrack";
+    const pipedCache=new Map();
+    function pipedVideoId(url){const match=/(?:[?&]v=|\\/shorts\\/|\\/embed\\/|youtu\\.be\\/)([A-Za-z0-9_-]{6,})/.exec(url||"");return match?match[1]:"";}
+    function mapPipedVideo(item){
+      const id=pipedVideoId(item.url)||(item.url&&item.url.match(/[A-Za-z0-9_-]{11}/)?.[0])||"";
+      const duration=Number(item.duration);
+      if(!id||!item.title)return null;
+      return {id,title:item.title,author:item.uploaderName||"Unknown",thumbnail:item.thumbnail||"https://i.ytimg.com/vi/"+encodeURIComponent(id)+"/hqdefault.jpg",durationSeconds:Number.isFinite(duration)?duration:0,views:Number(item.views)||0,published:item.uploadedDate||"",sourceQuery:"Second Source"};
+    }
+    async function pipedRequest(path){
+      const cached=pipedCache.get(path);if(cached&&Date.now()-cached.at<120000)return cached.data;
+      const controllers=[];
+      const requests=PIPED_APIS.map(async base=>{
+        const controller=new AbortController();controllers.push(controller);
+        const timer=setTimeout(()=>controller.abort(),PIPED_TIMEOUT);
+        try{const response=await fetch(base+path,{headers:{Accept:"application/json"},signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("Piped request failed");const data=await response.json();if(data&&data.error)throw new Error(String(data.error));return data;}
+        finally{clearTimeout(timer)}
+      });
+      try{
+        const data=await Promise.any(requests);
+        pipedCache.set(path,{at:Date.now(),data});
+        controllers.forEach(controller=>controller.abort());
+        return data;
+      }catch{throw new Error("Second Source is currently unavailable");}
+    }
+    async function fetchSecondSourceVideos(query){
+      const data=await pipedRequest("/search?"+new URLSearchParams({q:query,filter:"videos"}).toString());
+      return (Array.isArray(data.items)?data.items:[]).filter(item=>item.type!=="channel").map(mapPipedVideo).filter(Boolean);
+    }
+    async function fetchSecondSourceShorts(query){
+      const videos=await fetchSecondSourceVideos(query);
+      return videos.filter(video=>video.durationSeconds>0&&video.durationSeconds<=60);
+    }
+    function updateBackendSourceButtons(){
+      document.getElementById("mccrackBackendSetting").setAttribute("aria-pressed",String(backendSource==="mccrack"));
+      document.getElementById("secondBackendSetting").setAttribute("aria-pressed",String(backendSource==="second"));
+    }
+    async function applyBackendSource(next){
+      backendSource=next==="second"?"second":"mccrack";
+      try{localStorage.setItem("mccracktube-backend-source",backendSource)}catch{}
+      updateBackendSourceButtons();
+      if(shortsModeActive){shortsFeed.innerHTML="";shortsSeenIds.clear();shortsCursor=0;currentShortIndex=0;await loadMoreShorts(8,0);}
+      else if(searchInput.value.trim())await doSearch(new Event("submit",{cancelable:true,preventDefault(){}}));
+      else await loadTrending();
+    }
     const defaultSettings={theme:"deep",accent:"blue",compact:false,showHero:true,autoplayShorts:true,reduceMotion:false,shortsNav:"all"};
     let settings={...defaultSettings},currentVideo=null,theaterMode=false,savedVideos=[];
     try{settings={...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch(error){}
@@ -1106,20 +1156,18 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     }
 
     async function fetchVideos(query) {
+      if(backendSource==="second")return await fetchSecondSourceVideos(query);
       const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
       if (!response.ok) throw new Error("Search request failed");
       return sanitizeVideos(await response.json());
     }
 
     async function fetchShortVideos(query) {
+      if(backendSource==="second")return await fetchSecondSourceShorts(query);
       const response = await fetch(`${API_BASE}/shorts?q=${encodeURIComponent(query)}`);
       if (!response.ok) throw new Error("Shorts discovery request failed");
       const videos = sanitizeVideos(await response.json());
-      return videos.filter(video =>
-        Number.isFinite(Number(video.durationSeconds)) &&
-        Number(video.durationSeconds) > 0 &&
-        Number(video.durationSeconds) <= 60
-      );
+      return videos.filter(video => Number.isFinite(Number(video.durationSeconds)) && Number(video.durationSeconds) > 0 && Number(video.durationSeconds) <= 60);
     }
 
     function makeCard(video) {
@@ -1175,6 +1223,11 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     }
 
     applyPlayerSource(playerSource);
+    updateBackendSourceButtons();
+    document.getElementById("mccrackBackendSetting").addEventListener("click",()=>applyBackendSource("mccrack"));
+    document.getElementById("secondBackendSetting").addEventListener("click",()=>applyBackendSource("second"));
+    sourceWelcome.querySelectorAll("[data-backend-source]").forEach(button=>button.addEventListener("click",()=>{backendSource=button.dataset.backendSource==="second"?"second":"mccrack";try{localStorage.setItem("mccracktube-backend-source",backendSource)}catch{}updateBackendSourceButtons();}));
+
     document.getElementById("youtubeSourceSetting").addEventListener("click", () => applyPlayerSource("youtube"));
     document.getElementById("noCookieSourceSetting").addEventListener("click", () => applyPlayerSource("nocookie"));
     sourceWelcome.querySelectorAll("[data-initial-source]").forEach(button => button.addEventListener("click", () => { applyPlayerSource(button.dataset.initialSource); try { localStorage.setItem("mccracktube-source-configured", "1"); } catch {} sourceWelcome.classList.add("hidden"); }));
@@ -1305,6 +1358,14 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
       loadingLabel.textContent = "Loading trending videos…";
       renderSkeletons(loadingGrid, 8);
 
+      if(backendSource==="second"){
+        try{
+          const data=await pipedRequest("/trending?region=US");
+          const videos=(Array.isArray(data)?data:[]).map(mapPipedVideo).filter(video=>video&&video.id);
+          loadingSection.classList.add("hidden");
+          if(videos.length){setTrendingHeadings("Second Source");renderGrid(resultsGrid,videos.slice(0,24));return;}
+        }catch{}
+      }
       const phrases = shuffle(TRENDING_QUERIES);
       let videos = [];
       let queryUsed = "";
