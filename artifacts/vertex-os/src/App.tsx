@@ -76,7 +76,7 @@ function embeddedAppDocument(path: string, remoteBase: string): string | undefin
 }
 const MCC_LOGO_URL = "https://raw.githubusercontent.com/Patrickmango49/McCrack/refs/heads/main/assets/icons/favicon.png";
 const BROWSER_APP_ICON = asset("images/browser-icon.svg");
-const MCC_CRACKIFY_ICON = appFallbackSrc("apps/music/web/logo.png", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/music/web/logo.png");
+const MCC_CRACKIFY_ICON = "https://raw.githubusercontent.com/Patrickmango49/McCrackOS/main/apps/music/web/logo.png";
 const MESSAGES_APP_ICON = "https://upload.wikimedia.org/wikipedia/commons/8/85/Messages_2025_logo.jpg";
 const YOUTUBE_APP_ICON = "https://cdn.simpleicons.org/youtube/FF0033";
 const NETFLIX_APP_ICON = "https://cdn.simpleicons.org/netflix/E50914";
