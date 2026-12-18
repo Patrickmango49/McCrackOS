@@ -317,6 +317,7 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
   const [settingsTab, setSettingsTab] = useState<"profile" | "sound" | "theme" | "library">("profile");
   const [powerMenu, setPowerMenu] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [hiddenLibraryOpen, setHiddenLibraryOpen] = useState(false);
   const [controlOpen, setControlOpen] = useState(false);
   const [introOpen, setIntroOpen] = useState(false);
   const [page, setPage] = useState(0);
@@ -405,7 +406,7 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
 
   const collected = useMemo(() => {
     const out: Ps5Game[] = [];
-    for (const g of PS5_GAMES) if (ownedSet.has(g.id)) out.push(g);
+    for (const g of PS5_GAMES) if (!g.hidden && ownedSet.has(g.id)) out.push(g);
     return out;
   }, [ownedSet]);
 
@@ -413,13 +414,13 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
     const out: Ps5Game[] = [];
     for (const id of recent) {
       const g = PS5_GAMES.find((x) => x.id === id);
-      if (g) out.push(g);
+      if (g && !g.hidden) out.push(g);
       if (out.length >= 12) break;
     }
     return out;
   }, [recent]);
 
-  const homeGames = useMemo(() => PS5_GAMES, []);
+  const homeGames = useMemo(() => PS5_GAMES.filter((game) => !game.hidden), []);
 
   const homeMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -777,7 +778,7 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
 
           {isMedia ? null : (
             <button type="button" className="library-trigger" onClick={() => { sfx("controlOpen"); setLibraryOpen(true); }}>
-              <PanelsTopLeft /><span>All Games Library</span><small>{PS5_TOTAL} games</small>
+              <PanelsTopLeft /><span>All Games Library</span><small>{homeGames.length} games</small>
             </button>
           )}
           <button type="button" className="control-trigger" aria-label="Open Control Center" onClick={() => { sfx("controlOpen"); setControlOpen(true); }}>
@@ -860,7 +861,9 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
 
         {libraryOpen ? (
           <LibraryPanel
-            games={PS5_GAMES}
+            games={hiddenLibraryOpen ? PS5_GAMES.filter((game) => game.hidden) : homeGames}
+            hiddenOnly={hiddenLibraryOpen}
+            onHiddenOnly={(next) => { setHiddenLibraryOpen(next); setPage(0); setQuery(""); }}
             query={query}
             onQuery={setQuery}
             ownedSet={ownedSet}
@@ -870,7 +873,7 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
             onOpen={(game) => { sfx("dialogOpen"); setStoreSelection(game); }}
             favOnly={favOnly}
             onFavOnly={setFavOnly}
-            onClose={() => { sfx("controlClose"); setLibraryOpen(false); setQuery(""); }}
+            onClose={() => { sfx("controlClose"); setLibraryOpen(false); setHiddenLibraryOpen(false); setQuery(""); }}
           />
         ) : null}
 
@@ -945,8 +948,10 @@ function VsTile({ game, selected, onSelect, onHover }: { game: { id: string; nam
   );
 }
 
-function LibraryPanel({ games, query, onQuery, ownedSet, favSet, page, onPage, onOpen, favOnly, onFavOnly, onClose }: {
+function LibraryPanel({ games, hiddenOnly, onHiddenOnly, query, onQuery, ownedSet, favSet, page, onPage, onOpen, favOnly, onFavOnly, onClose }: {
   games: readonly Ps5Game[];
+  hiddenOnly: boolean;
+  onHiddenOnly: (next: boolean) => void;
   query: string;
   onQuery: (next: string) => void;
   ownedSet: Set<string>;
@@ -975,7 +980,7 @@ function LibraryPanel({ games, query, onQuery, ownedSet, favSet, page, onPage, o
       <div className="panel-shade" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
         <section className="overlay-panel wide-panel" role="dialog" aria-modal="true" aria-labelledby="vs-library-title">
           <div className="panel-header">
-            <h2 id="vs-library-title">All Games Library</h2>
+            <h2 id="vs-library-title">{hiddenOnly ? "Hidden Games" : "All Games Library"}</h2>
             <button type="button" className="icon-button close-button" onClick={onClose} aria-label="Close library"><X size={24} /></button>
           </div>
           <div className="library-tools">
@@ -986,7 +991,9 @@ function LibraryPanel({ games, query, onQuery, ownedSet, favSet, page, onPage, o
               aria-pressed={favOnly}
               onClick={() => { onFavOnly(!favOnly); onPage(0); }}
             ><Star size={18} fill={favOnly ? "currentColor" : "none"} /> Favorites</button>
+            <button type="button" className={`secondary-button${hiddenOnly ? " on" : ""}`} aria-pressed={hiddenOnly} onClick={() => onHiddenOnly(!hiddenOnly)}>{hiddenOnly ? "Back to games" : `Hidden games (${PS5_GAMES.filter((game) => game.hidden).length})`}</button>
           </div>
+          {hiddenOnly ? <p className="muted-copy">These titles are temporarily hidden because their current versions are not working. They are kept here until working versions are added.</p> : null}
           {slice.length ? (
             <div className="collection-grid">
               {slice.map((game) => (
