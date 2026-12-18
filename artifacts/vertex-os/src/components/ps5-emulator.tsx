@@ -48,6 +48,7 @@ const ACCOUNT_KEY = "vertex-ps5-account";
 const MSGS_PROFILE_KEY = "vertex-msgs-profile-v2";
 
 const THEMES = [
+  { id: "mono", name: "Black & white", accent: "#f1f1f1", soft: "#bdbdbd" },
   { id: "blue", name: "Blue", accent: "#438cff", soft: "#75a7ff" },
   { id: "green", name: "Green", accent: "#75f6a0", soft: "#9dffbe" },
   { id: "violet", name: "Violet", accent: "#a78bfa", soft: "#c4b5fd" },
@@ -59,7 +60,7 @@ function readTheme(): string {
     const raw = localStorage.getItem(THEME_KEY);
     if (raw && THEMES.some((t) => t.id === raw)) return raw;
   } catch { /* ignore */ }
-  return "blue";
+  return "mono";
 }
 
 const USERNAME_RE = /^[a-z0-9_-]{3,24}$/;
