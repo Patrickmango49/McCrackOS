@@ -7097,6 +7097,8 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
   const [tracks, setTracks] = useState<CinefyTrack[]>([]);
   const [homeTracks, setHomeTracks] = useState<CinefyTrack[]>([]);
   const [selected, setSelected] = useState<CinefyTrack | null>(null);
+  const [playbackQueue, setPlaybackQueue] = useState<CinefyTrack[]>([]);
+  const failedTracksRef = useRef(new Set<number>());
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -7847,6 +7849,13 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
       setTab("nowplaying");
       return;
     }
+    const sourceList = tab === "liked" ? getLikedTracks()
+      : tab === "playlist" ? getPlaylistTracks()
+      : tab === "home" ? homeTracks
+      : tab === "search" ? tracks
+      : playbackQueue;
+    setPlaybackQueue(sourceList.length ? sourceList : [track]);
+    failedTracksRef.current.delete(track.trackId);
     setSelected(track);
     setPlaying(true);
     setTab("nowplaying");
@@ -7856,21 +7865,22 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
   }
 
   function stepTrack(direction: 1 | -1) {
-    let list: CinefyTrack[] = [];
-    if (tab === "liked") list = getLikedTracks();
-    else if (tab === "playlist") list = getPlaylistTracks();
-    else if (tab === "home") list = homeTracks.length ? homeTracks : tracks;
-    else list = tracks.length ? tracks : homeTracks;
+    let list = playbackQueue;
+    if (!list.length) {
+      if (tab === "liked") list = getLikedTracks();
+      else if (tab === "playlist") list = getPlaylistTracks();
+      else if (tab === "home") list = homeTracks.length ? homeTracks : tracks;
+      else list = tracks.length ? tracks : homeTracks;
+    }
     if (!list.length || !selected) return;
+    const idx = list.findIndex((track) => track.trackId === selected.trackId);
     if (shuffle && list.length > 1) {
-      const idx = list.findIndex((t) => t.trackId === selected.trackId);
       let next = Math.floor(Math.random() * list.length);
       if (next === idx) next = (next + 1) % list.length;
       selectTrack(list[next]);
       return;
     }
-    const idx = list.findIndex((t) => t.trackId === selected.trackId);
-    const next = (idx + direction + list.length) % list.length;
+    const next = idx < 0 ? 0 : (idx + direction + list.length) % list.length;
     selectTrack(list[next]);
   }
 
@@ -7981,15 +7991,25 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
       <button type="button" className="cinefy-splash-skip" onClick={(e) => { e.stopPropagation(); skipSplash(); }}>Skip intro →</button>
     </div>}
     <audio ref={audioRef} onTimeUpdate={(event) => setProgress(event.currentTarget.currentTime)} onLoadedMetadata={(event) => setDuration(event.currentTarget.duration || (selected?.fullUrl ? 0 : 30))} onEnded={handleEnded} onError={() => {
-    const a = audioRef.current;
-    if (a && selected && selected.fullUrl && (a.src || "").includes(selected.fullUrl)) {
-      const stale = selected;
-      try { sessionStorage.removeItem(`cinefy-full:${(stale.artistName + "|" + stale.trackName).toLowerCase()}`); } catch { /* ignore */ }
-      a.dataset.trackId = "";
-      setSelected((prev) => (prev && prev.fullUrl ? { ...prev, fullUrl: undefined } : prev));
-      flashFull("Full stream hiccuped — retrying…");
-      window.setTimeout(() => { void resolveFull({ ...stale, fullUrl: undefined }); }, 500);
+    if (!selected) return;
+    const failedId = selected.trackId;
+    if (failedTracksRef.current.has(failedId)) {
+      setPlaying(false);
+      window.setTimeout(() => { if (musicSelRef.current?.trackId === failedId) stepTrackRef.current(1); }, 180);
+      return;
     }
+    failedTracksRef.current.add(failedId);
+    const audio = audioRef.current;
+    if (selected.fullUrl && selected.previewUrl) {
+      if (audio) audio.dataset.trackId = "";
+      setSelected((prev) => (prev && prev.trackId === failedId ? { ...prev, fullUrl: undefined } : prev));
+      setPlaying(true);
+      flashFull("Full stream unavailable — switching to the preview.");
+      return;
+    }
+    setPlaying(false);
+    flashFull("Track unavailable — moving to the next song.");
+    window.setTimeout(() => { if (musicSelRef.current?.trackId === failedId) stepTrackRef.current(1); }, 180);
   }} />
     {hazyActive && <HazyLayer config={hazy} />}
     {starryActive && <div className="cinefy-theme-starry" data-testid="starry-layer" aria-hidden="true">
