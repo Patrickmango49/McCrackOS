@@ -101,6 +101,66 @@ const SEASON_WALLPAPER: WallpaperId = "we-black-silk-waves";
 
 type VertexAccount = { id: string; name: string; createdAt: number; pass?: string; avatar?: string; email?: string; username?: string; banner?: string; bio?: string; authUserId?: string };
 
+function ImageCropDialog({ file, mode, onCancel, onSave }: {
+  file: File;
+  mode: "avatar" | "banner";
+  onCancel: () => void;
+  onSave: (image: string) => void;
+}) {
+  const [source, setSource] = useState("");
+  const [zoom, setZoom] = useState(1);
+  const [offsetX, setOffsetX] = useState(0);
+  const [offsetY, setOffsetY] = useState(0);
+  const [error, setError] = useState("");
+  const isGif = /image\/gif/i.test(file.type);
+  useEffect(() => {
+    const reader = new FileReader();
+    reader.onload = () => setSource(String(reader.result ?? ""));
+    reader.onerror = () => setError("This image couldn't be opened.");
+    reader.readAsDataURL(file);
+  }, [file]);
+  const save = () => {
+    if (!source) return;
+    if (isGif) { onSave(source); return; }
+    const image = new window.Image();
+    image.onload = () => {
+      const width = mode === "avatar" ? 512 : 1200;
+      const height = mode === "avatar" ? 512 : 400;
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+      const drawWidth = image.naturalWidth * scale;
+      const drawHeight = image.naturalHeight * scale;
+      const x = (width - drawWidth) / 2 + (offsetX / 100) * ((drawWidth - width) / 2);
+      const y = (height - drawHeight) / 2 + (offsetY / 100) * ((drawHeight - height) / 2);
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) { setError("Image editing isn't available in this browser."); return; }
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, x, y, drawWidth, drawHeight);
+      onSave(canvas.toDataURL("image/jpeg", 0.9));
+    };
+    image.onerror = () => setError("This image couldn't be cropped.");
+    image.src = source;
+  };
+  return createPortal(
+    <div className="image-crop-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
+      <section className="image-crop-dialog" role="dialog" aria-modal="true" aria-labelledby="image-crop-title">
+        <header><div><span className="surface-kicker">PROFILE IMAGE</span><h2 id="image-crop-title">{mode === "avatar" ? "Crop profile picture" : "Crop profile banner"}</h2></div><button type="button" onClick={onCancel} aria-label="Close crop editor"><X size={18} /></button></header>
+        <div className={`image-crop-preview ${mode}`}>{source ? <img src={source} alt="Crop preview" style={{ transform: `translate(${offsetX / 3}%, ${offsetY / 3}%) scale(${zoom})` }} /> : <span>Loading image…</span>}</div>
+        {isGif ? <p className="image-crop-note">Animated GIFs keep their animation. Their original framing is preserved.</p> : <>
+          <label className="image-crop-control"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} /></label>
+          <label className="image-crop-control"><span>Horizontal position</span><input type="range" min="-100" max="100" step="1" value={offsetX} onChange={(event) => setOffsetX(Number(event.target.value))} /></label>
+          <label className="image-crop-control"><span>Vertical position</span><input type="range" min="-100" max="100" step="1" value={offsetY} onChange={(event) => setOffsetY(Number(event.target.value))} /></label>
+        </>}
+        {error ? <p className="image-crop-error">{error}</p> : null}
+        <footer><button type="button" className="outline-button" onClick={onCancel}>Cancel</button><button type="button" className="outline-button" disabled={!source} onClick={save}><Check size={14} /> Save crop</button></footer>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
 function readAccounts(): VertexAccount[] {
   try {
     const raw = storage.read<string>(ACCOUNTS_KEY, "");
