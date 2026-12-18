@@ -1066,6 +1066,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     try{settings={...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch(error){}
     try{savedVideos=JSON.parse(localStorage.getItem(SAVED_VIDEOS_KEY)||"[]");if(!Array.isArray(savedVideos))savedVideos=[]}catch(error){savedVideos=[]}
     function persistSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch(error){}}
+    try{if(!localStorage.getItem("mccracktube-mono-default-v1")){if(settings.accent==="blue")settings.accent="mono";localStorage.setItem("mccracktube-mono-default-v1","1");persistSettings()}}catch(error){}
     function applySettings(){
       document.body.dataset.theme=settings.theme==="deep"?"":settings.theme;document.body.dataset.accent=settings.accent;
       document.body.dataset.compact=String(!!settings.compact);document.body.dataset.hidehero=String(!settings.showHero);document.body.dataset.motion=settings.reduceMotion?"off":"on";
