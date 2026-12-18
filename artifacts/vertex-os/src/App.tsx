@@ -91,8 +91,8 @@ type Wallpaper = { id: WallpaperId; name: string; meta: string; video?: string; 
 type ColorMode = "dark" | "light";
 type SystemStyle = "vertex" | "macos";
 type TabHideImage = { id: string; name: string; src: string };
-type SystemSettings = { optimized: boolean; idleLock: boolean; confirm: boolean; cloak: string; cloakName: string; cloakIcon: string; panicKey: string; panicUrl: string; adblock: boolean; adblockUrl: string; deviceName: string; colorMode: ColorMode; systemStyle: SystemStyle; fontStyle: string; tabHide: boolean; tabHideImage: string; tabHideImages: TabHideImage[] };
-const defaultSettings: SystemSettings = { optimized: false, idleLock: false, confirm: false, cloak: "none", cloakName: "McCrackOS", cloakIcon: "", panicKey: "`", panicUrl: "", adblock: false, adblockUrl: "", deviceName: "McCrack-PC", colorMode: "dark", systemStyle: "vertex", fontStyle: "quicksand", tabHide: false, tabHideImage: "iready", tabHideImages: [{ id: "black", name: "Black screen", src: "black" }, { id: "white", name: "White screen", src: "white" }, { id: "iready", name: "I-Ready", src: asset("images/tabhide-iready.png") }, { id: "classroom", name: "Home - Google Classroom", src: asset("images/tabhide-classroom.png") }] };
+type SystemSettings = { accentTheme: "mono" | "blue"; optimized: boolean; idleLock: boolean; confirm: boolean; cloak: string; cloakName: string; cloakIcon: string; panicKey: string; panicUrl: string; adblock: boolean; adblockUrl: string; deviceName: string; colorMode: ColorMode; systemStyle: SystemStyle; fontStyle: string; tabHide: boolean; tabHideImage: string; tabHideImages: TabHideImage[] };
+const defaultSettings: SystemSettings = { accentTheme: "mono", optimized: false, idleLock: false, confirm: false, cloak: "none", cloakName: "McCrackOS", cloakIcon: "", panicKey: "`", panicUrl: "", adblock: false, adblockUrl: "", deviceName: "McCrack-PC", colorMode: "dark", systemStyle: "vertex", fontStyle: "quicksand", tabHide: false, tabHideImage: "iready", tabHideImages: [{ id: "black", name: "Black screen", src: "black" }, { id: "white", name: "White screen", src: "white" }, { id: "iready", name: "I-Ready", src: asset("images/tabhide-iready.png") }, { id: "classroom", name: "Home - Google Classroom", src: asset("images/tabhide-classroom.png") }] };
 const AVATAR_MAX_GIF = 2 * 1024 * 1024;
 const AVATAR_MAX_PIX = 512;
 const PASSWORD_KEY = "vertex-password";
@@ -1112,6 +1112,7 @@ function App() {
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
   const [translucentOpen, setTranslucentOpen] = useState(false);
   const [wpPickerOpen, setWpPickerOpen] = useState(false);
+  useEffect(() => { const openPicker = () => setWpPickerOpen(true); window.addEventListener("vertex-open-wallpaper-picker", openPicker); return () => window.removeEventListener("vertex-open-wallpaper-picker", openPicker); }, []);
   const [customWallpapers, setCustomWallpapers] = useState<PickerWallpaper[]>(() => readCustomWallpapersLocal());
   const [customsLoaded, setCustomsLoaded] = useState(false);
 const [wppInstalled, setWppInstalled] = useState<boolean>(() => 
@@ -2671,7 +2672,7 @@ onSessionClose: (peerCode) => {
         </div>
       </section>
 
-      <section className={`desktop-shell ${phase === "desktop" ? "active" : ""} ${settings.systemStyle === "macos" ? "macos-style" : ""} ${iconSize === "large" ? "large-icons" : iconSize === "small" ? "icon-small" : ""} ${translucentTB ? "translucent-tb" : ""} ${taskbarPos !== "bottom" ? `tb-${taskbarPos}` : ""} ${customCursor ? "custom-cursor" : ""} ${pressFx ? "press-fx" : ""} ${chromeHidden ? "chrome-hidden" : ""}`}>
+      <section className={`desktop-shell ${phase === "desktop" ? "active" : ""} ${settings.accentTheme === "blue" ? "accent-blue" : "accent-mono"} ${settings.systemStyle === "macos" ? "macos-style" : ""} ${iconSize === "large" ? "large-icons" : iconSize === "small" ? "icon-small" : ""} ${translucentTB ? "translucent-tb" : ""} ${taskbarPos !== "bottom" ? `tb-${taskbarPos}` : ""} ${customCursor ? "custom-cursor" : ""} ${pressFx ? "press-fx" : ""} ${chromeHidden ? "chrome-hidden" : ""}`}>
         {rmCfg.showClock ? <RainmeterWidget cfg={rmCfg} date={now} tone="home" onAlternative={() => toggleApp("settings")} /> : null}
         {settings.systemStyle === "macos" ? <MacMenuBar
           now={now}
@@ -6072,7 +6073,7 @@ function renderWindowBody(id: AppId, settings: SystemSettings, updateSetting: (k
   if (id === "gallery") return <GallerySurface />;
   if (id === "translucenttb") return <div className="window-surface"><div className="surface-kicker">{t("surf.translucent.kicker")}</div><h2 className="surface-title">{t("surf.translucent.title")}</h2><p className="surface-copy">{t("surf.translucent.body")}</p><div className="settings-list"><SettingToggle label={t("surf.translucent.enable")} help={t("surf.translucent.help")} value={translucent} onChange={(value) => onTranslucent?.(value)} /></div></div>;
   if (id === "spicetify") return <McCrackifySourceSurface onClose={onClose ?? (() => undefined)} onMinimize={onMinimize ?? (() => undefined)} onTrackChange={onTrackChange ?? (() => undefined)} />;
-  const adRedir = settings.adblock && settings.adblockUrl.trim() ? settings.adblockUrl : null;
+  const adRedir: string | null = null;
   if (id === "movies") return <iframe className="browser-frame" src={appFallbackSrc("apps/movies/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/movies/index.html")} srcDoc={embeddedAppDocument("apps/movies/index.html", "https://raw.githack.com/Patrickmango49/McCrackOS/main/apps/movies/")} title="McCrackFlix" allow="autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />;
   if (id === "browser") return adRedir
     ? <iframe className="browser-frame" src={adRedir} title="Browser redirect" allow="autoplay; clipboard-write; fullscreen" />
@@ -6608,7 +6609,7 @@ const SETTINGS_SEARCH: { tab: SettingsTabId; label: string; hint: string }[] = [
   { tab: "language", label: "Language & region", hint: "Idiom and formatting" },
   { tab: "widgets", label: "Widgets", hint: "Rainmeter clock and TranslucentTB taskbar" },
   { tab: "privacy", label: "Cloak", hint: "Disguise the browser tab" },
-  { tab: "privacy", label: "Adblock", hint: "Redirect ads to another page" },
+
   { tab: "privacy", label: "Panic key", hint: "Instantly hide McCrackOS" },
   { tab: "about", label: "About McCrackOS", hint: "Version and FAQ" },
   { tab: "about", label: "FAQ", hint: "Common questions" },
@@ -6858,6 +6859,7 @@ function SettingsSurface({ settings, updateSetting, faqOpen, setFaqOpen, lang, o
               <button className="outline-button" onClick={() => resetWallpaper("home")}><RotateCcw size={13} /> Reset desktop to default</button>
               <button className="outline-button" onClick={() => resetWallpaper("lock")}><RotateCcw size={13} /> Reset lock to default</button>
               <button className="outline-button" onClick={() => resetWallpaper("both")}><RotateCcw size={13} /> Reset both</button>
+              <button className="outline-button" onClick={() => window.dispatchEvent(new CustomEvent("vertex-open-wallpaper-picker"))}><Image size={13} /> Upload your own wallpaper</button>
             </div>
           </section>
           <section className="win-settings-card">
@@ -7024,11 +7026,7 @@ function SettingsSurface({ settings, updateSetting, faqOpen, setFaqOpen, lang, o
             <div className="setting-row setting-stack"><div><strong>{t("set.panicSiteLabel")}</strong><small>{t("set.panicSiteHelp")}</small></div><input className="setting-input setting-url" type="url" value={settings.panicUrl} placeholder="https://classroom.google.com/" onChange={(event) => updateSetting("panicUrl", event.target.value)} aria-label={t("set.panicSiteLabel")} /></div>
             <div className="setting-action-row"><button className="outline-button" onClick={onPanic}>{t("set.testPanic")}</button><span>{t("set.opensHere")}</span></div>
           </section>
-          <section className="win-settings-card">
-            <div className="setting-group"><ShieldBan size={13} /> {t("set.groupAdblock")}</div>
-            <SettingToggle label={t("set.adblockLabel")} help={t("set.adblockHelp")} value={settings.adblock} onChange={(value) => updateSetting("adblock", value)} />
-            {settings.adblock && <div className="setting-row setting-stack"><div><strong>{t("set.adblockTargetLabel")}</strong><small>{t("set.adblockTargetHelp")}</small></div><input className="setting-input setting-url" type="url" value={settings.adblockUrl} placeholder="https://hideout-now.lovable.app/" onChange={(event) => updateSetting("adblockUrl", event.target.value)} aria-label={t("set.adblockTargetLabel")} /></div>}
-          </section>
+
           <section className="win-settings-card">
             <div className="setting-group"><Download size={13} /> Install McCrackOS</div>
             <div className="setting-action-row"><button className="outline-button" onClick={() => { window.dispatchEvent(new Event("mccrack-install-pwa")); onNotify?.("Install McCrackOS", "If your browser supports app installation, confirm its install prompt. On iPhone or iPad, use Share → Add to Home Screen."); }}>Install / Add to Home Screen</button><span>Install McCrackOS as an app for a standalone window and a home-screen icon. On iOS, use Safari's Share menu.</span></div>
@@ -8535,8 +8533,9 @@ function WallEngineApp({ appliedHome, appliedLock, onApplyWallpaper, notify, emb
   const installedView = wallEngineEntries.filter((e) => installed.includes(e.id) && (category === "all" || e.category === category) && match(e));
   const workshopView = wallEngineEntries.filter((e) => (category === "all" || e.category === category) && match(e));
   const activeCat = tab === "discover" ? "all" : category;
-  const recentView = WE_RECENT.map((id) => entryOf(id)).filter((e): e is WallEngineEntry => Boolean(e)).filter((e) => activeCat === "all" || e.category === activeCat);
-  const popularView = WE_POPULAR.map((id) => entryOf(id)).filter((e): e is WallEngineEntry => Boolean(e)).filter((e) => activeCat === "all" || e.category === activeCat);
+  const recentView = WE_RECENT.map((id) => entryOf(id)).filter((e): e is WallEngineEntry => Boolean(e)).filter((e) => e.category !== "Anime" && (activeCat === "all" || e.category === activeCat));
+  const popularView = WE_POPULAR.map((id) => entryOf(id)).filter((e): e is WallEngineEntry => Boolean(e)).filter((e) => e.category !== "Anime" && (activeCat === "all" || e.category === activeCat));
+  const animeView = wallEngineEntries.filter((entry) => entry.category === "Anime");
 
   const openProps = () => {
     if (open) setPropsDraft({ brightness: 1, volume: 1, position: "center", rate: 1 });
@@ -8633,6 +8632,8 @@ function WallEngineApp({ appliedHome, appliedLock, onApplyWallpaper, notify, emb
 <section className="we-section"><h3 className="we-section-title">{t("we.recent")}</h3><div className="we-grid">{recentView.map((e) => <WeCard key={e.id} entry={e} applied={isApplied(e.id)} installed={installed.includes(e.id)} onOpen={() => setOpenId(e.id)} onDownload={() => install(e.id)} />)}</div></section>
             <div className="we-divider" />
             <section className="we-section"><h3 className="we-section-title">{t("we.popular")} <span className="we-fire">🔥</span></h3><div className="we-grid">{popularView.map((e) => <WeCard key={e.id} entry={e} applied={isApplied(e.id)} installed={installed.includes(e.id)} onOpen={() => setOpenId(e.id)} onDownload={() => install(e.id)} />)}</div></section>
+            <div className="we-divider" />
+            <section className="we-section"><h3 className="we-section-title">Anime & Character Wallpapers</h3><div className="we-grid">{animeView.map((e) => <WeCard key={e.id} entry={e} applied={isApplied(e.id)} installed={installed.includes(e.id)} onOpen={() => setOpenId(e.id)} onDownload={() => install(e.id)} />)}</div></section>
             </> : <>
               <div className="we-search"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("we.searchWorkshop")} aria-label={t("we.searchWorkshop")} data-testid="input-we-search" /></div>
               {workshopView.length === 0 ? <div className="we-empty">{t("we.noneCats")}</div> : <div className="we-grid">{workshopView.map((e) => <WeCard key={e.id} entry={e} applied={isApplied(e.id)} installed={installed.includes(e.id)} onOpen={() => setOpenId(e.id)} onDownload={() => install(e.id)} />)}</div>}
