@@ -707,7 +707,8 @@
     .accent-swatch[aria-pressed=true]{outline:2px solid #fff;outline-offset:3px}
     .settings-footer{display:flex;gap:10px;padding-top:18px}
     .settings-footer button{flex:1}
-    body[data-accent=violet]{--accent:#a78bfa;--accent-2:#ec4899;--focus:#c4b5fd}
+    body[data-accent=mono]{--accent:#f2f2f2;--accent-2:#bdbdbd;--focus:#ffffff}
+     body[data-accent=violet]{--accent:#a78bfa;--accent-2:#ec4899;--focus:#c4b5fd}
     body[data-accent=green]{--accent:#55e6a5;--accent-2:#18b6a4;--focus:#72f0c0}
     body[data-accent=amber]{--accent:#ffc66d;--accent-2:#ff8b62;--focus:#ffd38c}
     body[data-accent=blue]{--accent:#38d9ff;--accent-2:#6c7dff;--focus:#54dcff}
@@ -993,7 +994,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     </section>
     <section class="settings-group"><h3>Appearance</h3>
       <div class="setting-row"><div><span class="setting-label">Color theme</span><span class="setting-help">Choose your background style</span></div><select id="themeSetting" class="setting-control"><option value="deep">Deep space</option><option value="midnight">Midnight</option><option value="oled">Pure black OLED</option><option value="slate">Slate</option></select></div>
-      <div class="setting-row"><div><span class="setting-label">Accent color</span><span class="setting-help">Highlight and focus color</span></div><div class="accent-options"><button class="accent-swatch" data-accent-choice="blue" aria-label="Cyan blue" aria-pressed="true" style="background:linear-gradient(135deg,#38d9ff,#6c7dff)"></button><button class="accent-swatch" data-accent-choice="violet" aria-label="Violet pink" aria-pressed="false" style="background:linear-gradient(135deg,#a78bfa,#ec4899)"></button><button class="accent-swatch" data-accent-choice="green" aria-label="Mint green" aria-pressed="false" style="background:linear-gradient(135deg,#55e6a5,#18b6a4)"></button><button class="accent-swatch" data-accent-choice="amber" aria-label="Amber orange" aria-pressed="false" style="background:linear-gradient(135deg,#ffc66d,#ff8b62)"></button></div></div>
+      <div class="setting-row"><div><span class="setting-label">Accent color</span><span class="setting-help">Highlight and focus color</span></div><div class="accent-options"><button class="accent-swatch" data-accent-choice="mono" aria-label="Black and white" aria-pressed="true" style="background:linear-gradient(135deg,#fff,#777)"></button><button class="accent-swatch" data-accent-choice="blue" aria-label="Cyan blue" aria-pressed="false" style="background:linear-gradient(135deg,#38d9ff,#6c7dff)"></button><button class="accent-swatch" data-accent-choice="violet" aria-label="Violet pink" aria-pressed="false" style="background:linear-gradient(135deg,#a78bfa,#ec4899)"></button><button class="accent-swatch" data-accent-choice="green" aria-label="Mint green" aria-pressed="false" style="background:linear-gradient(135deg,#55e6a5,#18b6a4)"></button><button class="accent-swatch" data-accent-choice="amber" aria-label="Amber orange" aria-pressed="false" style="background:linear-gradient(135deg,#ffc66d,#ff8b62)"></button></div></div>
       <div class="setting-row"><div><span class="setting-label">Compact video cards</span><span class="setting-help">Fit more results on screen</span></div><button id="compactSetting" class="setting-switch" type="button" role="switch" aria-checked="false"></button></div>
       <div class="setting-row"><div><span class="setting-label">Show welcome banner</span><span class="setting-help">Hide it for a cleaner library</span></div><button id="heroSetting" class="setting-switch" type="button" role="switch" aria-checked="true"></button></div>
     </section>
@@ -1060,7 +1061,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
       else if(searchInput.value.trim())await doSearch(new Event("submit",{cancelable:true,preventDefault(){}}));
       else await loadTrending();
     }
-    const defaultSettings={theme:"deep",accent:"blue",compact:false,showHero:true,autoplayShorts:true,reduceMotion:false,shortsNav:"all"};
+    const defaultSettings={theme:"deep",accent:"mono",compact:false,showHero:true,autoplayShorts:true,reduceMotion:false,shortsNav:"all"};
     let settings={...defaultSettings},currentVideo=null,theaterMode=false,savedVideos=[];
     try{settings={...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch(error){}
     try{savedVideos=JSON.parse(localStorage.getItem(SAVED_VIDEOS_KEY)||"[]");if(!Array.isArray(savedVideos))savedVideos=[]}catch(error){savedVideos=[]}
