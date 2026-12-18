@@ -2440,7 +2440,7 @@ onSessionClose: (peerCode) => {
   if (browserOnlyRoute) return <main className="os-root browser-only-route"><BrowserSurface lang={chosenLang} /></main>;
 
   return (
-        <main className={`os-root${PERF.low ? " perf-low" : ""}`} onClick={() => { setContextMenu(null); setAppMenu(null);  setDockMenu(null); setDockOverflowOpen(false); }} onContextMenu={(event) => {
+        <main className={`os-root ${settings.accentTheme === "blue" ? "accent-blue" : "accent-mono"}${PERF.low ? " perf-low" : ""}`} onClick={() => { setContextMenu(null); setAppMenu(null);  setDockMenu(null); setDockOverflowOpen(false); }} onContextMenu={(event) => {
       event.preventDefault();
       if (phase === "desktop") { setAppMenu(null);  setDockMenu(null); setContextMenu({ x: event.clientX, y: event.clientY }); }
     }}>
