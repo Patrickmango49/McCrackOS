@@ -1129,7 +1129,7 @@ body[data-compact="true"] .video-grid{gap:22px 12px!important}body[data-hidehero
     const playerSection = document.getElementById("playerSection");
     const playerFrame = document.getElementById("playerFrame");
     const playerTitle = document.getElementById("playerTitle");
-    let playerSource = localStorage.getItem("mccracktube-player-source") === "nocookie" ? "nocookie" : "youtube";
+    let playerSource = localStorage.getItem("mccracktube-player-source") === "youtube" ? "youtube" : "nocookie";
     function videoEmbedBase() { return playerSource === "nocookie" ? "https://www.youtube-nocookie.com/embed/" : "https://www.youtube.com/embed/"; }
     function applyPlayerSource(next) {
       playerSource = next === "nocookie" ? "nocookie" : "youtube";
