@@ -8382,7 +8382,7 @@ html:not([data-style="macos"]) .pinned-item .app-icon-img { border-radius: 19px;
 
 /* McCrack game overlay: one discreet logo menu replaces the floating bottom dock. */
 .vs-console .game-menu-toggle {
-  position:absolute; z-index:140; top:max(16px,env(safe-area-inset-top)); left:max(16px,env(safe-area-inset-left));
+  position:absolute; z-index:143; top:max(16px,env(safe-area-inset-top)); left:max(16px,env(safe-area-inset-left));
   display:grid; place-items:center; width:46px; height:46px; padding:8px;
   border:1px solid rgba(255,255,255,.24); border-radius:50%;
   background:rgba(10,10,10,.78); color:#fff; opacity:0; pointer-events:none;
