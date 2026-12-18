@@ -519,7 +519,7 @@ function StandaloneFileBrowser() {
   return (
     <iframe
       className="browser-file-frame"
-      src="https://patrickmango49.github.io/McCrackOS/?mccrack-browser=1"
+      src="https://raw.githack.com/Patrickmango49/McCrackOS/main/browser-ui/index.html"
       title="McCrack Browser"
       allow="autoplay; clipboard-read; clipboard-write; fullscreen; camera; microphone; encrypted-media; picture-in-picture"
       allowFullScreen
