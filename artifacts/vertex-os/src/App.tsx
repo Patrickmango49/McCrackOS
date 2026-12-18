@@ -856,32 +856,7 @@ type Playlist = { id: number; name: string; trackIds: number[] };
 type TrackCache = Record<number, CinefyTrack>;
 type LyricLine = { time: number; text: string };
 
-const FULL_LIBRARY: CinefyTrack[] = [
-  { trackId: -1, trackName: "Starboy", artistName: "The Weeknd", collectionName: "Full Length", artworkUrl100: "https://archive.org/download/starboy_202407/Starboy.png", previewUrl: "", trackViewUrl: "https://archive.org/details/starboy_202407", primaryGenreName: "R&B", fullUrl: "https://archive.org/download/starboy_202407/Starboy.mp3", color: "linear-gradient(135deg,#c0392b,#6b1d12)" },
-  { trackId: -2, trackName: "Afterglow", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-afterglow/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", color: "linear-gradient(135deg,#1db954,#0b6e38)" },
-  { trackId: -3, trackName: "Neon Drift", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-neon/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", color: "linear-gradient(135deg,#0b84ff,#051f4d)" },
-  { trackId: -4, trackName: "Midnight Loop", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-midnight/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", color: "linear-gradient(135deg,#8b5cf6,#2e1065)" },
-  { trackId: -5, trackName: "Golden Hour", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-golden/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Downtempo", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", color: "linear-gradient(135deg,#f59e0b,#7c3a00)" },
-  { trackId: -6, trackName: "Liquid Sky", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-liquid/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", color: "linear-gradient(135deg,#06b6d4,#083344)" },
-  { trackId: -7, trackName: "Static Bloom", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-static/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", color: "linear-gradient(135deg,#ec4899,#500724)" },
-  { trackId: -8, trackName: "Paper Planes", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-paper/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Midtempo", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", color: "linear-gradient(135deg,#22c55e,#14532d)" },
-  { trackId: -9, trackName: "Glass Avenue", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-glass/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", color: "linear-gradient(135deg,#a3a3f6,#312e81)" },
-  { trackId: -10, trackName: "Monkeys Spinning Monkeys", artistName: "Kevin MacLeod", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-monkeys/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Library", fullUrl: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3", color: "linear-gradient(135deg,#f97316,#7c2d12)" },
-  { trackId: -11, trackName: "Fluffing a Duck", artistName: "Kevin MacLeod", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-duck/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Library", fullUrl: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3", color: "linear-gradient(135deg,#14b8a6,#134e4a)" },
-  { trackId: -12, trackName: "Fast Talkin", artistName: "Kevin MacLeod", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-fasttalk/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Library", fullUrl: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fast%20Talkin.mp3", color: "linear-gradient(135deg,#ef4444,#450a0a)" },
-  { trackId: -13, trackName: "Solaris", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-solaris/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3", color: "linear-gradient(135deg,#eab308,#3f2d04)" },
-  { trackId: -14, trackName: "Aurora", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-aurora/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3", color: "linear-gradient(135deg,#6366f1,#1e1b4b)" },
-  { trackId: -15, trackName: "Cobalt Drift", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-cobalt/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Tech House", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", color: "linear-gradient(135deg,#3b82f6,#1e3a8a)" },
-  { trackId: -16, trackName: "Solar Flare", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-solar/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronic", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3", color: "linear-gradient(135deg,#f97316,#7c2d12)" },
-  { trackId: -17, trackName: "Pulse Line", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-pulse/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Synthwave", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3", color: "linear-gradient(135deg,#d946ef,#701a75)" },
-  { trackId: -18, trackName: "Canyon Echo", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-canyon/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Downtempo", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3", color: "linear-gradient(135deg,#84cc16,#365314)" },
-  { trackId: -19, trackName: "Prism Walk", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-prism/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Electronica", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3", color: "linear-gradient(135deg,#f43f5e,#881337)" },
-  { trackId: -20, trackName: "Night Circuit", artistName: "SoundHelix", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-night/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Synthpop", fullUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3", color: "linear-gradient(135deg,#0ea5e9,#0c4a6e)" },
-  { trackId: -21, trackName: "Carefree", artistName: "Kevin MacLeod", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-carefree/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Library", fullUrl: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3", color: "linear-gradient(135deg,#10b981,#065f46)" },
-  { trackId: -22, trackName: "Investigations", artistName: "Kevin MacLeod", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-invest/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Library", fullUrl: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Investigations.mp3", color: "linear-gradient(135deg,#64748b,#1e293b)" },
-  { trackId: -23, trackName: "Firebrand", artistName: "Kevin MacLeod", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-firebrand/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Library", fullUrl: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Firebrand.mp3", color: "linear-gradient(135deg,#dc2626,#450a0a)" },
-  { trackId: -24, trackName: "Killers", artistName: "Kevin MacLeod", collectionName: "Full Length", artworkUrl100: "https://picsum.photos/seed/vertex-killers/600/600", previewUrl: "", trackViewUrl: "", primaryGenreName: "Library", fullUrl: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Killers.mp3", color: "linear-gradient(135deg,#7c3aed,#2e1065)" },
-];
+
 
 function parseLrc(text: string): LyricLine[] {
   const lines: LyricLine[] = [];
@@ -7367,19 +7342,37 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
 
   useEffect(() => {
     async function loadHome() {
+      const queries = ["top hits 2026", "trending songs", "popular songs 2026", "viral hits"];
       try {
-        const ttRes = await fetch(`${TUNG_API}/api/music/search?q=${encodeURIComponent("top hits")}`);
-        if (ttRes.ok) {
-          const tt = await ttRes.json() as { tracks?: unknown };
-          const list = mapTungTracks(tt.tracks as TungTrack[] | undefined);
-          if (list.length) { setHomeTracks(list); cacheTracks(list); return; }
-        }
-      } catch { /* fall back to iTunes */ }
+        const responses = await Promise.all(queries.map(async (query) => {
+          const response = await fetch(TUNG_API + "/api/music/search?q=" + encodeURIComponent(query), { headers: { Accept: "application/json" } });
+          if (!response.ok) return [];
+          const payload = await response.json() as { tracks?: TungTrack[] };
+          return payload.tracks ?? [];
+        }));
+        const seen = new Set<string>();
+        const combined = responses.flat().filter((track) => {
+          const key = String(track.id ?? track.title ?? "").toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key); return true;
+        });
+        const list = mapTungTracks(combined).slice(0, 36);
+        if (list.length) { setHomeTracks(list); cacheTracks(list); return; }
+      } catch { /* fall back to public chart search */ }
       try {
-        const params = new URLSearchParams({ term: "top hits 2025", media: "music", entity: "song", limit: "20" });
-        const response = await fetch(`https://itunes.apple.com/search?${params.toString()}`);
-        const data = await response.json() as { results?: Partial<CinefyTrack>[] };
-        const list = (data.results ?? []).filter((t): t is CinefyTrack => Boolean(t.trackId && t.trackName && t.artistName && t.previewUrl && t.artworkUrl100));
+        const fallbackQueries = ["top songs 2026", "popular songs", "trending pop songs"];
+        const responses = await Promise.all(fallbackQueries.map(async (term) => {
+          const params = new URLSearchParams({ term, media: "music", entity: "song", limit: "20", country: "us" });
+          const response = await fetch("https://itunes.apple.com/search?" + params.toString());
+          if (!response.ok) return [];
+          const data = await response.json() as { results?: Partial<CinefyTrack>[] };
+          return data.results ?? [];
+        }));
+        const seen = new Set<number>();
+        const list = responses.flat().filter((track): track is CinefyTrack => {
+          if (!track.trackId || !track.trackName || !track.artistName || !track.previewUrl || !track.artworkUrl100 || seen.has(track.trackId)) return false;
+          seen.add(track.trackId); return true;
+        }).slice(0, 36);
         setHomeTracks(list);
         cacheTracks(list);
       } catch { /* home silently fails */ }
@@ -7958,7 +7951,7 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
     let list: CinefyTrack[] = [];
     if (tab === "liked") list = getLikedTracks();
     else if (tab === "playlist") list = getPlaylistTracks();
-    else if (tab === "home") list = selected?.fullUrl ? FULL_LIBRARY : (tracks.length ? tracks : homeTracks);
+    else if (tab === "home") list = homeTracks.length ? homeTracks : tracks;
     else list = tracks.length ? tracks : homeTracks;
     if (!list.length || !selected) return;
     if (shuffle && list.length > 1) {
@@ -8148,26 +8141,13 @@ function CinefySurface({ onClose, onMinimize, onTrackChange }: { onClose: () => 
           {tab === "home" && <section>
             <div className="cinefy-hero">
               <div className="cinefy-hero-copy">
-                <span className="cinefy-hero-kicker"><EqBars playing={Boolean(playing && selected?.fullUrl)} small /> FULL LENGTH · UNLIMITED</span>
-                <h2>{t("sp.goodEvening")}</h2>
-                <p>No 30-second cuts. Every track in the Full Length library plays start to finish — songs, not samples.</p>
+                <span className="cinefy-hero-kicker"><EqBars playing={Boolean(playing)} small /> TRENDING NOW · POPULAR MUSIC</span>
+                <h2>Popular right now</h2>
+                <p>Discover popular songs and trending tracks, refreshed from live music search sources.</p>
               </div>
-              <button className="cinefy-hero-play" onClick={() => { const first = selected?.fullUrl ? selected : FULL_LIBRARY[0]; selectTrack(first); }} aria-label="Play full length library"><Play size={26} fill="currentColor" /></button>
+              <button className="cinefy-hero-play" onClick={() => { if (homeTracks[0]) selectTrack(homeTracks[0]); else setTab("search"); }} aria-label="Play popular songs" disabled={!homeTracks.length}><Play size={26} fill="currentColor" /></button>
             </div>
-
-            <div className="cinefy-section-heading"><h3>Full Length Library</h3><span>{tp("sp.songsCount", FULL_LIBRARY.length)}</span></div>
-            <div className="cinefy-shelf">
-              {FULL_LIBRARY.map((track) => {
-                const isActive = selected?.trackId === track.trackId;
-                return <button key={track.trackId} className={`cinefy-shelf-card ${isActive ? "on" : ""}`} onClick={() => selectTrack(track)}>
-                  <span className="cinefy-shelf-art"><TrackArt track={track} /><span className="cinefy-shelf-play">{playing && isActive ? <EqBars playing /> : <Play size={20} fill="currentColor" />}</span><span className="cinefy-tag full">FULL</span></span>
-                  <strong>{track.trackName}</strong>
-                  <small>{track.artistName}</small>
-                </button>;
-              })}
-            </div>
-
-            <div className="cinefy-section-heading"><h3>{t("sp.topHits")}</h3></div>
+            <div className="cinefy-section-heading"><h3>Popular songs</h3><span>{tp("sp.songsCount", homeTracks.length)}</span></div>
             {homeTracks.length ? <TrackList list={homeTracks} /> : <div className="cinefy-empty">{t("sp.loading")}</div>}
           </section>}
 
