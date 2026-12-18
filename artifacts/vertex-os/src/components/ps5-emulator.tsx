@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from "react";
-import { Check, ChevronRight, Download, Gamepad2, Home, Loader2, Maximize, Minimize, Monitor, MoreHorizontal, Music, PanelsTopLeft, Pause, Play, Plus, Power, Search, Settings, SkipBack, SkipForward, Sparkles, Star, Trash2, UserPlus, Volume2, VolumeX, X } from "lucide-react";
+import { Check, ChevronRight, Download, Gamepad2, Home, Menu, Loader2, Maximize, Minimize, Monitor, MoreHorizontal, Music, PanelsTopLeft, Pause, Play, Plus, Power, Search, Settings, SkipBack, SkipForward, Sparkles, Star, Trash2, UserPlus, Volume2, VolumeX, X } from "lucide-react";
 import Peer from "peerjs";
 import { getMcCrackCloudAccount, updateMcCrackCloudProfile, type McCrackCloudAccount } from "../mccrack-account";
 import { PS5_GAMES, type Ps5Game } from "../ps5-games";
@@ -10,6 +10,7 @@ import { VerAiSurface } from "./ver-ai";
 import { GallerySurface } from "./gallery-app";
 import { getAudioSettings, sfx, subscribeAudio, unlockAudio, setAudioSettings, setMusicEnabled, bindAudioVisibility, stopMusic, type AudioSettings } from "../ps5-audio";
 
+const MCC_STATION_LOGO = "https://raw.githubusercontent.com/Patrickmango49/McCrack/refs/heads/main/assets/icons/favicon.png";
 type Tab = "home" | "media";
 type MediaApp = {
   id: string;
@@ -34,7 +35,7 @@ const MEDIA_APPS: MediaApp[] = [
   { id: "browser", name: "Browser", publisher: "McCrackOS", kind: "app", icon: `${import.meta.env.BASE_URL}images/browser-icon.svg`, cover: `${import.meta.env.BASE_URL}images/browser-icon.svg`, description: "Browse the web with the built-in McCrack Browser." },
   { id: "spotify", name: "McCrackify", publisher: "McCrack", kind: "app", icon: `${import.meta.env.BASE_URL}images/spicetify.ico`, cover: `${import.meta.env.BASE_URL}images/spicetify.ico`, description: "Music, playlists and now playing from McCrackify." },
   { id: "vertube", name: "McCrackTube", publisher: "McCrack", kind: "app", icon: `${import.meta.env.BASE_URL}images/vertube.svg`, cover: `${import.meta.env.BASE_URL}images/vertube.svg`, description: "Watch videos and Shorts with McCrackTube." },
-  { id: "movies", name: "McCrackFlix", publisher: "McCrack", kind: "app", icon: `${import.meta.env.BASE_URL}assets/favicon.png`, cover: `${import.meta.env.BASE_URL}assets/favicon.png`, description: "Browse movies and TV shows with McCrackFlix." },
+  { id: "movies", name: "McCrackFlix", publisher: "McCrack", kind: "app", icon: MCC_STATION_LOGO, cover: MCC_STATION_LOGO, description: "Browse movies and TV shows with McCrackFlix." },
   { id: "messages", name: "McCrack Chat", publisher: "McCrack", kind: "app", icon: `${import.meta.env.BASE_URL}images/messages-icon.webp`, cover: `${import.meta.env.BASE_URL}images/messages-icon.webp`, description: "Rooms, friends and private messages." },
   { id: "gallery", name: "Gallery", publisher: "McCrack", kind: "app", icon: "https://cdn.simpleicons.org/googlephotos/4285F4", cover: "https://cdn.simpleicons.org/googlephotos/4285F4", description: "View, edit and download your photos and videos." },
   { id: "verai", name: "McCrack AI", publisher: "McCrack", kind: "app", icon: `${import.meta.env.BASE_URL}images/ver-ai.ico`, cover: `${import.meta.env.BASE_URL}images/ver-ai.ico`, description: "Your AI assistant inside the console." },
@@ -783,7 +784,7 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
             </button>
           )}
           <button type="button" className="control-trigger" aria-label="Open Control Center" onClick={() => { sfx("controlOpen"); setControlOpen(true); }}>
-            <img className="ps-mark" src={`${import.meta.env.BASE_URL}assets/favicon.png`} alt="McCrack" />
+            <img className="ps-mark" src={MCC_STATION_LOGO} alt="McCrack" />
             <span>Control Center</span><kbd>Home</kbd>
           </button>
           <NowPlayingCard />
@@ -908,7 +909,7 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
             <div className="game-exit-dock">
               <div className="game-dock-zone game-home-zone">
                 <button type="button" className="ps-home-button" onClick={() => { sfx("back"); setMediaApp(null); }} aria-label="Go to console home">
-                  <img className="game-dock-icon ps-home-mark" src={`${import.meta.env.BASE_URL}assets/favicon.png`} alt="McCrack" />
+                  <img className="game-dock-icon ps-home-mark" src={MCC_STATION_LOGO} alt="McCrack" />
                   <span style={{ fontSize: 12 }}>Home</span>
                 </button>
               </div>
@@ -1159,7 +1160,7 @@ function WelcomePanel({ account, onClose }: { account: Ps5Account | null; onClos
             <button type="button" className="icon-button close-button" onClick={onClose} aria-label="Close"><X size={24} /></button>
           </div>
           <div className="console-introduction">
-            <img className="intro-mark" src={`${import.meta.env.BASE_URL}assets/favicon.png`} alt="McCrack" />
+            <img className="intro-mark" src={MCC_STATION_LOGO} alt="McCrack" />
             <p className="intro-eyebrow">YOUR GAMES. YOUR MEDIA. ONE HOME.</p>
             <h3>Welcome to your console{account ? `, ${account.displayName}` : ""}.</h3>
             <p className="intro-summary">McCrack Station brings your HTML5 games and media together. Browse the carousel with the arrow keys, open the Game Library to install more, and press Home for the Control Center.</p>
@@ -1189,7 +1190,7 @@ function VsGamePlayer({ game, sessionSec, sound, onVolume, onMute, onClose }: {
   onClose: () => void;
 }) {
   const [paused, setPaused] = useState(false);
-  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const volumePct = sound.muted ? 0 : sound.volume;
   const wrapRef = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -1200,8 +1201,6 @@ function VsGamePlayer({ game, sessionSec, sound, onVolume, onMute, onClose }: {
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-  // Every game opens full-screen by default. requestFullscreen keeps the VS Home dock
-  // (rendered inside .game-player) on screen so the player can always switch games.
   useEffect(() => {
     const el = wrapRef.current;
     if (el?.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
@@ -1223,63 +1222,51 @@ function VsGamePlayer({ game, sessionSec, sound, onVolume, onMute, onClose }: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); togglePause(); }
+      if (e.key === "Escape" && menuOpen) { e.preventDefault(); setMenuOpen(false); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [togglePause]);
+  }, [togglePause, menuOpen]);
 
   return (
-      <div ref={wrapRef} className={`game-player${paused ? " is-paused" : ""}`} role="dialog" aria-modal="true" aria-label={`${game.name} is active in game`}>
-      {paused ? (
-        <div className="game-loading">
-          <img src={game.cover} alt="" />
-          <h1>{game.name}</h1>
-          <p>Paused</p>
-        </div>
+    <div ref={wrapRef} className={`game-player${paused ? " is-paused" : ""}`} role="dialog" aria-modal="true" aria-label={`${game.name} is active in game`}>
+      {!paused ? <div className="ps5-game-wrap"><GameFrame key={game.id} game={game} /></div> : (
+        <div className="game-loading"><img src={game.cover} alt="" /><h1>{game.name}</h1><p>Paused</p></div>
+      )}
+
+      <button
+        type="button"
+        className={`game-menu-toggle${menuOpen ? " is-open" : ""}`}
+        onClick={() => { sfx(menuOpen ? "controlClose" : "controlOpen"); setMenuOpen((open) => !open); }}
+        aria-label={menuOpen ? "Close McCrack menu" : "Open McCrack menu"}
+        aria-expanded={menuOpen}
+        title="McCrack menu"
+      >
+        <img src={MCC_STATION_LOGO} alt="McCrack" />
+      </button>
+
+      {menuOpen ? (
+        <>
+          <button type="button" className="game-menu-scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
+          <aside className="game-menu-panel" aria-label="McCrack game controls">
+            <header className="game-menu-header">
+              <div className="game-menu-brand"><img src={MCC_STATION_LOGO} alt="" /><span><strong>McCrack</strong><small>Game controls</small></span></div>
+              <button type="button" className="game-menu-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={19} /></button>
+            </header>
+            <div className="game-menu-now"><span>NOW PLAYING</span><strong>{game.name}</strong></div>
+            <section className="game-menu-volume">
+              <div><span>Game volume</span><output>{volumePct}%</output></div>
+              <input type="range" min={0} max={100} value={volumePct} onChange={(e) => onVolume(Number(e.target.value))} aria-label="Game volume" style={{ "--volume": `${volumePct}%` } as CSSProperties} />
+              <button type="button" className="game-menu-action" onClick={onMute}>{sound.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}<span>{sound.muted ? "Unmute sound" : "Mute sound"}</span></button>
+            </section>
+            <div className="game-menu-actions">
+              <button type="button" className="game-menu-action" onClick={togglePause}>{paused ? <Play size={18} /> : <Pause size={18} />}<span>{paused ? "Resume game" : "Pause game"}</span></button>
+              <button type="button" className="game-menu-action" onClick={toggleFullscreen}>{fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}<span>{fullscreen ? "Exit fullscreen" : "Fullscreen"}</span></button>
+            </div>
+            <button type="button" className="game-menu-return" onClick={onClose}><Home size={18} /><span>Return to McCrack Station</span></button>
+          </aside>
+        </>
       ) : null}
-      <div className="ps5-game-wrap">
-        <GameFrame key={game.id} game={game} />
-      </div>
-      <div className="game-exit-dock">
-        <div className="game-dock-zone game-volume-zone">
-          <div className="game-dock-surface">
-            <button type="button" className="game-dock-icon" onClick={onMute} aria-label={sound.muted ? "Unmute" : "Mute"}>
-              {sound.muted ? <VolumeX size={23} /> : <Volume2 size={23} />}
-            </button>
-            <div className="game-volume-slider">
-              <label><span>GAME VOLUME</span><output>{volumePct}%</output></label>
-              <input type="range" min={0} max={100} value={volumePct} onChange={(e) => onVolume(Number(e.target.value))} aria-label="Game sound volume" style={{ "--volume": `${volumePct}%` } as CSSProperties} />
-            </div>
-            <span className="game-audio-status">{sound.muted ? "Console muted" : "Sound on"}</span>
-          </div>
-        </div>
-        <div className="game-dock-zone game-home-zone">
-          <button type="button" className="ps-home-button" onClick={onClose} aria-label="Go to console home">
-            <img className="game-dock-icon ps-home-mark" src={`${import.meta.env.BASE_URL}assets/favicon.png`} alt="McCrack" />
-            <span style={{ fontSize: 12 }}>Home</span>
-          </button>
-        </div>
-        <div className="game-dock-zone game-actions-zone">
-          <div className="game-dock-surface">
-            <button type="button" className="game-dock-icon" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} aria-pressed={fullscreen}>
-              {fullscreen ? <Minimize size={23} /> : <Maximize size={23} />}
-            </button>
-            <button type="button" className="game-dock-icon" onClick={() => { sfx("optionsOpen"); setOptionsOpen((o) => !o); }} aria-label="Game options" aria-pressed={optionsOpen}>
-              <MoreHorizontal size={23} />
-            </button>
-            <button type="button" className="game-dock-icon" onClick={onClose} aria-label="Close game">
-              <X size={23} />
-            </button>
-          </div>
-          {optionsOpen ? (
-            <div className="game-player-options">
-              <button type="button" onClick={togglePause}>{paused ? "Resume game" : "Pause game"}</button>
-              <button type="button" onClick={onMute}>{sound.muted ? "Unmute console" : "Mute console"}</button>
-              <button type="button" onClick={onClose}>Close game</button>
-            </div>
-          ) : null}
-        </div>
-      </div>
     </div>
   );
 }
@@ -1323,7 +1310,7 @@ function Ps5BootSurface({ account, onDone }: { account: Ps5Account | null; onDon
       <div className="ps5-boot-orbit ps5-boot-orbit-one" aria-hidden="true" />
       <div className="ps5-boot-orbit ps5-boot-orbit-two" aria-hidden="true" />
       <div className="ps5-boot-inner">
-        <div className="ps5-boot-logo" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/favicon.png`} alt="McCrack" /></div>
+        <div className="ps5-boot-logo" aria-hidden="true"><img src={MCC_STATION_LOGO} alt="McCrack" /></div>
         <div className="ps5-boot-returning">
           <span>{account ? "Welcome back" : "Welcome to McCrack Station"}</span>
           {account ? <strong>{account.displayName}</strong> : <strong>McCrack Player</strong>}
