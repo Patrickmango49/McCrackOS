@@ -93,8 +93,6 @@ type SystemStyle = "vertex" | "macos";
 type TabHideImage = { id: string; name: string; src: string };
 type SystemSettings = { accentTheme: "mono" | "blue"; optimized: boolean; idleLock: boolean; confirm: boolean; cloak: string; cloakName: string; cloakIcon: string; panicKey: string; panicUrl: string; adblock: boolean; adblockUrl: string; deviceName: string; colorMode: ColorMode; systemStyle: SystemStyle; fontStyle: string; tabHide: boolean; tabHideImage: string; tabHideImages: TabHideImage[] };
 const defaultSettings: SystemSettings = { accentTheme: "mono", optimized: false, idleLock: false, confirm: false, cloak: "none", cloakName: "McCrackOS", cloakIcon: "", panicKey: "`", panicUrl: "", adblock: false, adblockUrl: "", deviceName: "McCrack-PC", colorMode: "dark", systemStyle: "vertex", fontStyle: "quicksand", tabHide: false, tabHideImage: "iready", tabHideImages: [{ id: "black", name: "Black screen", src: "black" }, { id: "white", name: "White screen", src: "white" }, { id: "iready", name: "I-Ready", src: asset("images/tabhide-iready.png") }, { id: "classroom", name: "Home - Google Classroom", src: asset("images/tabhide-classroom.png") }] };
-const AVATAR_MAX_GIF = 2 * 1024 * 1024;
-const AVATAR_MAX_PIX = 512;
 const PASSWORD_KEY = "vertex-password";
 const PROFILE_KEY = "vertex-profile";
 const ACCOUNTS_KEY = "vertex-accounts";
@@ -102,96 +100,6 @@ const VERTEX_VERSION = "4.1";
 const SEASON_WALLPAPER: WallpaperId = "we-black-silk-waves";
 
 type VertexAccount = { id: string; name: string; createdAt: number; pass?: string; avatar?: string; email?: string; username?: string; banner?: string; bio?: string; authUserId?: string };
-
-function avatarFromFile(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const isGif = /image\/gif/.test(file.type);
-    const isPng = /image\/png/.test(file.type);
-    if (isGif && file.size <= AVATAR_MAX_GIF) {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result ?? ""));
-      r.onerror = () => reject(new Error("Couldn't read your GIF."));
-      r.readAsDataURL(file);
-      return;
-    }
-    if (!/image\//.test(file.type)) { reject(new Error("Pick an image or GIF file.")); return; }
-    const url = URL.createObjectURL(file);
-    const img = new window.Image();
-    img.onload = () => {
-      const scale = Math.min(1, AVATAR_MAX_PIX / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(img.width * scale));
-      canvas.height = Math.max(1, Math.round(img.height * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) { URL.revokeObjectURL(url); reject(new Error("Canvas unavailable.")); return; }
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL(isPng ? "image/png" : "image/jpeg", 0.86));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Not a valid image.")); };
-    img.src = url;
-  });
-}
-
-function ImageCropDialog({ file, mode, onCancel, onSave }: {
-  file: File;
-  mode: "avatar" | "banner";
-  onCancel: () => void;
-  onSave: (image: string) => void;
-}) {
-  const [source, setSource] = useState("");
-  const [zoom, setZoom] = useState(1);
-  const [offsetX, setOffsetX] = useState(0);
-  const [offsetY, setOffsetY] = useState(0);
-  const [error, setError] = useState("");
-  const isGif = /image\/gif/i.test(file.type);
-  useEffect(() => {
-    const reader = new FileReader();
-    reader.onload = () => setSource(String(reader.result ?? ""));
-    reader.onerror = () => setError("This image couldn't be opened.");
-    reader.readAsDataURL(file);
-  }, [file]);
-  const save = () => {
-    if (!source) return;
-    if (isGif) { onSave(source); return; }
-    const image = new window.Image();
-    image.onload = () => {
-      const width = mode === "avatar" ? 512 : 1200;
-      const height = mode === "avatar" ? 512 : 400;
-      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
-      const drawWidth = image.naturalWidth * scale;
-      const drawHeight = image.naturalHeight * scale;
-      const x = (width - drawWidth) / 2 + (offsetX / 100) * ((drawWidth - width) / 2);
-      const y = (height - drawHeight) / 2 + (offsetY / 100) * ((drawHeight - height) / 2);
-      const canvas = document.createElement("canvas");
-      canvas.width = width; canvas.height = height;
-      const context = canvas.getContext("2d");
-      if (!context) { setError("Image editing isn't available in this browser."); return; }
-      context.imageSmoothingEnabled = true;
-      context.imageSmoothingQuality = "high";
-      context.drawImage(image, x, y, drawWidth, drawHeight);
-      onSave(canvas.toDataURL("image/jpeg", 0.9));
-    };
-    image.onerror = () => setError("This image couldn't be cropped.");
-    image.src = source;
-  };
-  return createPortal(
-    <div className="image-crop-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
-      <section className="image-crop-dialog" role="dialog" aria-modal="true" aria-labelledby="image-crop-title">
-        <header><div><span className="surface-kicker">PROFILE IMAGE</span><h2 id="image-crop-title">{mode === "avatar" ? "Crop profile picture" : "Crop profile banner"}</h2></div><button type="button" onClick={onCancel} aria-label="Close crop editor"><X size={18} /></button></header>
-        <div className={`image-crop-preview ${mode}`}>{source ? <img src={source} alt="Crop preview" style={{ transform: `translate(${offsetX / 3}%, ${offsetY / 3}%) scale(${zoom})` }} /> : <span>Loading image…</span>}</div>
-        {isGif ? <p className="image-crop-note">Animated GIFs keep their animation. Their original framing is preserved.</p> : <>
-          <label className="image-crop-control"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} /></label>
-          <label className="image-crop-control"><span>Horizontal position</span><input type="range" min="-100" max="100" step="1" value={offsetX} onChange={(event) => setOffsetX(Number(event.target.value))} /></label>
-          <label className="image-crop-control"><span>Vertical position</span><input type="range" min="-100" max="100" step="1" value={offsetY} onChange={(event) => setOffsetY(Number(event.target.value))} /></label>
-        </>}
-        {error ? <p className="image-crop-error">{error}</p> : null}
-        <footer><button type="button" className="outline-button" onClick={onCancel}>Cancel</button><button type="button" className="outline-button" disabled={!source} onClick={save}><Check size={14} /> Save crop</button></footer>
-      </section>
-    </div>,
-    document.body,
-  );
-}
 
 function readAccounts(): VertexAccount[] {
   try {
