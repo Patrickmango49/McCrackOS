@@ -8306,14 +8306,14 @@ const WE_CARD_GRADS: Record<string, string> = {
   Dark: "radial-gradient(120% 120% at 20% 0%, #241423 0%, #08080e 65%)",
 };
 
-function WeCard({ entry, applied, onOpen, installed, onDownload, onApply, onUninstall }: { entry: WallEngineEntry; applied: boolean; onOpen: () => void; installed: boolean; onDownload?: () => void; onApply?: () => void; onUninstall?: () => void }) {
+function WeCard({ entry, applied, onOpen, installed, onDownload, onUninstall }: { entry: WallEngineEntry; applied: boolean; onOpen: () => void; installed: boolean; onDownload?: () => void; onApply?: () => void; onUninstall?: () => void }) {
   return <div className="we-card" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") onOpen(); }} data-testid={`we-card-${entry.id}`}>
     <div className={`we-card-thumb ${applied ? "applied" : ""}`}>{entry.video
       ? <video src={pvSrc(entry.video, entry.videoLow)} muted loop playsInline preload="metadata" autoPlay />
       : <img src={entry.image} alt={entry.name} />}{applied ? <span className="we-applied-badge">{t("we.inUse")}</span> : null}</div>
     <div className="we-card-info"><strong>{entry.name}</strong><span>{entry.category} · {entry.resolution}</span><span className="we-card-author"><BadgeCheck size={11} /> {WE_AUTHOR.name}</span></div>
     <div className="we-card-actions">{installed
-      ? <><button className="we-btn mini" onClick={(event) => { event.stopPropagation(); onApply?.(); }}>{applied ? t("we.inUse") : t("we.apply")}</button>{onUninstall ? <button className="we-btn mini danger" onClick={(event) => { event.stopPropagation(); onUninstall(); }}>{t("we.uninstall")}</button> : null}</>
+      ? <>{onUninstall ? <button className="we-btn mini danger" onClick={(event) => { event.stopPropagation(); onUninstall(); }}>{t("we.uninstall")}</button> : null}</>
       : <button className="we-btn mini" onClick={(event) => { event.stopPropagation(); onDownload?.(); }}><Download size={11} /> {t("we.download")}</button>}</div>
   </div>;
 }
