@@ -103,7 +103,7 @@ function decodeImageStrict(src: string): Promise<HTMLImageElement> {
 }
 
 async function fileToDataUrl(file: Blob): Promise<string> {
-  if (/image\/svg/i.test(file.type)) return readRawAsDataUrl(file);
+  if (/image\/(?:svg|gif)/i.test(file.type)) return readRawAsDataUrl(file);
   const url = URL.createObjectURL(file);
   try {
     const img = await decodeImageStrict(url);
