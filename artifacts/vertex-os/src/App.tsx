@@ -8620,6 +8620,7 @@ function WallEngineApp({ appliedHome, appliedLock, onApplyWallpaper, notify, emb
       <div className="we-app">
         <div className="we-tabs">
           {(["installed", "discover", "workshop"] as const).map((key) => <button key={key} className={`we-tab ${tab === key ? "active" : ""}`} onClick={() => setTab(key)}>{t(`we.${key}`)}</button>)}
+          <button type="button" className="we-tab we-upload-own" onClick={() => window.dispatchEvent(new CustomEvent("vertex-open-wallpaper-picker"))}>＋ Upload your own</button>
         </div>
         <div className="we-main">
           {tab === "workshop" ? <aside className="we-cats" data-testid="we-cats">
