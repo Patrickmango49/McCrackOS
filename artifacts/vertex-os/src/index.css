@@ -8159,3 +8159,104 @@ html:not([data-style="macos"]) .pinned-item .app-icon-img { border-radius: 19px;
 .colorful-preview { background:linear-gradient(125deg,#1ed760,#38bdf8 48%,#8b5cf6); }
 .cinefy-app.colorful-mode .cinefy-customization-option.selected { border-color:#1ed760; box-shadow:0 0 0 1px #1ed760; }
 @media(max-width:720px) { .cinefy-customization-options { grid-template-columns:1fr; } }
+
+
+/* McCrackOS default visual system: monochrome glass, with blue as an optional accent theme. */
+:root {
+  --muted: #a4a4a4;
+  --dim: #777;
+  --line: rgba(255,255,255,.14);
+  --line-strong: rgba(255,255,255,.26);
+  --glass: rgba(13,13,13,.72);
+  --glass-heavy: rgba(5,5,5,.93);
+  --cyan: #f5f5f5;
+  --cyan-strong: #c9c9c9;
+  --violet: #dedede;
+  --orange: #eeeeee;
+  --danger: #ff8585;
+}
+.desktop-shell.accent-mono {
+  --cyan: #f5f5f5;
+  --cyan-strong: #c9c9c9;
+  --violet: #dedede;
+  --orange: #eeeeee;
+  --line: rgba(255,255,255,.14);
+  --line-strong: rgba(255,255,255,.26);
+}
+.desktop-shell.accent-blue {
+  --cyan: #8de6ff;
+  --cyan-strong: #37c6ed;
+  --violet: #c3a4ff;
+  --orange: #ffbe7b;
+  --line: rgba(205,225,246,.16);
+  --line-strong: rgba(205,225,246,.28);
+}
+/* Cleaner Start menu: a compact launcher card with clearer grouping and spacing. */
+.desktop-shell .start-panel {
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 24px;
+  background: linear-gradient(155deg,rgba(28,28,28,.96),rgba(8,8,8,.97));
+  box-shadow: 0 28px 90px rgba(0,0,0,.58), inset 0 1px rgba(255,255,255,.07);
+  backdrop-filter: blur(30px) saturate(125%);
+  padding: 20px;
+}
+.desktop-shell .start-top { align-items: center; gap: 14px; margin-bottom: 17px; }
+.desktop-shell .start-hero { gap: 12px; min-width: 0; }
+.desktop-shell .start-avatar {
+  width: 44px; height: 44px; flex: none; border-radius: 15px;
+  border: 1px solid rgba(255,255,255,.2);
+  background: linear-gradient(145deg,#333,#090909);
+  box-shadow: inset 0 1px rgba(255,255,255,.14),0 8px 22px rgba(0,0,0,.35);
+}
+.desktop-shell .start-hero-meta strong { font-size: 14px; letter-spacing: -.02em; }
+.desktop-shell .start-hero-meta span { color: #aaa; font-size: 11px; }
+.desktop-shell .start-all-btn {
+  border: 1px solid rgba(255,255,255,.17); border-radius: 12px;
+  background: rgba(255,255,255,.07); padding: 9px 12px; gap: 7px;
+}
+.desktop-shell .start-all-btn:hover,.desktop-shell .pinned-item:hover {
+  background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.3);
+}
+.desktop-shell .start-search { border-radius: 14px; border-color: rgba(255,255,255,.18); background: rgba(0,0,0,.38); }
+.desktop-shell .start-panel .panel-heading { margin: 18px 2px 11px; }
+.desktop-shell .pinned-grid { gap: 8px; }
+.desktop-shell .pinned-item {
+  min-height: 76px; padding: 12px 7px; gap: 8px;
+  border: 1px solid rgba(255,255,255,.08); border-radius: 15px;
+  background: rgba(255,255,255,.045); transition: background .16s,border-color .16s,transform .16s;
+}
+.desktop-shell .pinned-item:hover { transform: translateY(-2px); }
+.desktop-shell .pinned-item span:last-child { font-size: 11px; line-height: 1.25; }
+.desktop-shell .panel-footer {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12);
+}
+.desktop-shell .power-button {
+  width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.17);
+  border-radius: 13px; background: rgba(255,255,255,.07);
+}
+.desktop-shell .drawer {
+  border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(150deg,rgba(24,24,24,.98),rgba(5,5,5,.98));
+  backdrop-filter: blur(30px) saturate(120%);
+}
+.desktop-shell .drawer-item { border-radius: 15px; }
+.desktop-shell .drawer-item:hover { background: rgba(255,255,255,.1); }
+/* Keep wallpaper choice/apply dialogs centered in the viewport, independent of page scroll. */
+.we-apply,.wp-preview {
+  position: fixed !important; inset: 0 !important; z-index: 100000 !important;
+  display: grid !important; place-items: center !important;
+  padding: 22px !important; overflow-y: auto !important;
+  background: rgba(0,0,0,.76) !important; backdrop-filter: blur(14px);
+}
+.we-apply-card,.wp-preview-card {
+  width: min(620px,calc(100vw - 36px)) !important;
+  max-height: min(86vh,820px) !important; overflow: auto !important;
+  margin: auto !important; border-radius: 22px !important;
+  box-shadow: 0 28px 100px rgba(0,0,0,.62) !important;
+}
+@media (max-width: 700px) {
+  .desktop-shell .start-panel { padding: 15px; border-radius: 20px; }
+  .desktop-shell .pinned-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .we-apply,.wp-preview { padding: 12px !important; }
+  .we-apply-card,.wp-preview-card { width: min(100%,560px) !important; }
+}
