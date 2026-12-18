@@ -43,7 +43,7 @@ const MEDIA_APPS: MediaApp[] = [
 const OWNED_KEY = "vertex-ps5-owned";
 const RECENT_KEY = "vertex-ps5-recent";
 const FAVORITES_KEY = "vertex-ps5-favorites";
-const THEME_KEY = "vertex-ps5-theme";
+const THEME_KEY = "vertex-ps5-theme-v2";
 const ACCOUNT_KEY = "vertex-ps5-account";
 const MSGS_PROFILE_KEY = "vertex-msgs-profile-v2";
 
