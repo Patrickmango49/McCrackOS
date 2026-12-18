@@ -8260,3 +8260,18 @@ html:not([data-style="macos"]) .pinned-item .app-icon-img { border-radius: 19px;
   .we-apply,.wp-preview { padding: 12px !important; }
   .we-apply-card,.wp-preview-card { width: min(100%,560px) !important; }
 }
+
+
+.desktop-shell .start-account-action {
+  display:flex; align-items:center; gap:10px; min-width:0; flex:1;
+  padding:6px 9px; border:1px solid transparent; border-radius:13px;
+  background:transparent; color:var(--ink); text-align:left;
+}
+.desktop-shell .start-account-action:hover { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.12); }
+.desktop-shell .start-account-action>span:last-child { display:grid; gap:3px; min-width:0; }
+.desktop-shell .start-account-action strong { font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.desktop-shell .start-account-action small { font-size:10px; color:#a5a5a5; }
+.desktop-shell .start-power-actions { display:flex; align-items:center; gap:7px; }
+.desktop-shell .start-power-actions .power-button { display:grid; place-items:center; }
+.we-upload-own { margin-left:auto; border:1px solid rgba(255,255,255,.14) !important; border-radius:12px !important; background:rgba(255,255,255,.06) !important; color:var(--ink) !important; }
+.we-upload-own:hover { background:rgba(255,255,255,.13) !important; }
