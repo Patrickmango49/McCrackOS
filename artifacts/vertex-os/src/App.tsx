@@ -6932,6 +6932,14 @@ function SettingsSurface({ settings, updateSetting, faqOpen, setFaqOpen, lang, o
             </div>
           </section>
           <section className="win-settings-card">
+            <div className="setting-group"><Palette size={13} /> Accent theme</div>
+            <p className="win-settings-note">Choose the default McCrackOS color style. You can switch back to blue at any time.</p>
+            <div className="win-settings-choice">
+              <button className={`win-settings-choice-card ${settings.accentTheme !== "blue" ? "active" : ""}`} onClick={() => updateSetting("accentTheme", "mono")}><span className="win-settings-choice-swatch" style={{ background: "linear-gradient(135deg,#080808,#f5f5f5)" }} /><strong>Black & white</strong><small>Clean monochrome interface</small></button>
+              <button className={`win-settings-choice-card ${settings.accentTheme === "blue" ? "active" : ""}`} onClick={() => updateSetting("accentTheme", "blue")}><span className="win-settings-choice-swatch" style={{ background: "linear-gradient(135deg,#102b42,#37c6ed)" }} /><strong>Blue</strong><small>Original blue/cyan accents</small></button>
+            </div>
+          </section>
+          <section className="win-settings-card">
             <div className="win-settings-row">
               <div><strong>Device name</strong><small>Shown in Config and the sign-in flow</small></div>
               <div className="win-settings-inline">
