@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, 
 import { Check, ChevronRight, Download, Gamepad2, Home, Loader2, Maximize, Minimize, Monitor, MoreHorizontal, Music, PanelsTopLeft, Pause, Play, Plus, Power, Search, Settings, SkipBack, SkipForward, Sparkles, Star, Trash2, UserPlus, Volume2, VolumeX, X } from "lucide-react";
 import Peer from "peerjs";
 import { getMcCrackCloudAccount, updateMcCrackCloudProfile, type McCrackCloudAccount } from "../mccrack-account";
-import { PS5_GAMES, PS5_TOTAL, type Ps5Game } from "../ps5-games";
+import { PS5_GAMES, type Ps5Game } from "../ps5-games";
 import { getMediaSession, publishNowPlaying, subscribeMediaSession } from "../now-playing";
 import { MessagesSurface } from "../messages";
 import { BrowserSurface, ProxyUrlFrame } from "./browser-app";
