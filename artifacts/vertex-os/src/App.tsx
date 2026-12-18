@@ -1089,6 +1089,7 @@ function App() {
   const [profilePass, setProfilePass] = useState("");
   const [profilePass2, setProfilePass2] = useState("");
   const [profileAvatar, setProfileAvatar] = useState("");
+  const [profileCropFile, setProfileCropFile] = useState<File | null>(null);
   const [profileEmail, setProfileEmail] = useState("");
   const [profileUsername, setProfileUsername] = useState("");
   const [profileCloudPass, setProfileCloudPass] = useState("");
@@ -2509,6 +2510,7 @@ onSessionClose: (peerCode) => {
               ? <video key={activeWallpaper.id} ref={homeVideoRef} className="wallpaper-video" src={bgSrc(activeWallpaper.video, activeWallpaper.videoLow)} preload="metadata" autoPlay muted loop playsInline aria-label={`${activeWallpaper.name} wallpaper`} />
               : null}
       </div>
+      {profileCropFile ? <ImageCropDialog file={profileCropFile} mode="avatar" onCancel={() => setProfileCropFile(null)} onSave={(image) => { setProfileAvatar(image); setProfileCropFile(null); }} /> : null}
 
       <section className={`start-screen ${phase === "start" ? "active" : ""}`} aria-label="Welcome to McCrackOS">
         <div className="start-screen-glow" />
@@ -2559,7 +2561,7 @@ onSessionClose: (peerCode) => {
                       event.target.value = "";
                       if (!file) return;
                       setProfileErr("");
-                      void avatarFromFile(file).then(setProfileAvatar).catch((err: Error) => setProfileErr(err.message));
+                      setProfileCropFile(file);
                     }} />
                   </label>
                 </div>
