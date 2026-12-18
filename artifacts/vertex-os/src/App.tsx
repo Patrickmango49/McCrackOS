@@ -133,6 +133,66 @@ function avatarFromFile(file: File): Promise<string> {
   });
 }
 
+function ImageCropDialog({ file, mode, onCancel, onSave }: {
+  file: File;
+  mode: "avatar" | "banner";
+  onCancel: () => void;
+  onSave: (image: string) => void;
+}) {
+  const [source, setSource] = useState("");
+  const [zoom, setZoom] = useState(1);
+  const [offsetX, setOffsetX] = useState(0);
+  const [offsetY, setOffsetY] = useState(0);
+  const [error, setError] = useState("");
+  const isGif = /image\/gif/i.test(file.type);
+  useEffect(() => {
+    const reader = new FileReader();
+    reader.onload = () => setSource(String(reader.result ?? ""));
+    reader.onerror = () => setError("This image couldn't be opened.");
+    reader.readAsDataURL(file);
+  }, [file]);
+  const save = () => {
+    if (!source) return;
+    if (isGif) { onSave(source); return; }
+    const image = new window.Image();
+    image.onload = () => {
+      const width = mode === "avatar" ? 512 : 1200;
+      const height = mode === "avatar" ? 512 : 400;
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+      const drawWidth = image.naturalWidth * scale;
+      const drawHeight = image.naturalHeight * scale;
+      const x = (width - drawWidth) / 2 + (offsetX / 100) * ((drawWidth - width) / 2);
+      const y = (height - drawHeight) / 2 + (offsetY / 100) * ((drawHeight - height) / 2);
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) { setError("Image editing isn't available in this browser."); return; }
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, x, y, drawWidth, drawHeight);
+      onSave(canvas.toDataURL("image/jpeg", 0.9));
+    };
+    image.onerror = () => setError("This image couldn't be cropped.");
+    image.src = source;
+  };
+  return createPortal(
+    <div className="image-crop-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
+      <section className="image-crop-dialog" role="dialog" aria-modal="true" aria-labelledby="image-crop-title">
+        <header><div><span className="surface-kicker">PROFILE IMAGE</span><h2 id="image-crop-title">{mode === "avatar" ? "Crop profile picture" : "Crop profile banner"}</h2></div><button type="button" onClick={onCancel} aria-label="Close crop editor"><X size={18} /></button></header>
+        <div className={`image-crop-preview ${mode}`}>{source ? <img src={source} alt="Crop preview" style={{ transform: `translate(${offsetX / 3}%, ${offsetY / 3}%) scale(${zoom})` }} /> : <span>Loading image…</span>}</div>
+        {isGif ? <p className="image-crop-note">Animated GIFs keep their animation. Their original framing is preserved.</p> : <>
+          <label className="image-crop-control"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} /></label>
+          <label className="image-crop-control"><span>Horizontal position</span><input type="range" min="-100" max="100" step="1" value={offsetX} onChange={(event) => setOffsetX(Number(event.target.value))} /></label>
+          <label className="image-crop-control"><span>Vertical position</span><input type="range" min="-100" max="100" step="1" value={offsetY} onChange={(event) => setOffsetY(Number(event.target.value))} /></label>
+        </>}
+        {error ? <p className="image-crop-error">{error}</p> : null}
+        <footer><button type="button" className="outline-button" onClick={onCancel}>Cancel</button><button type="button" className="outline-button" disabled={!source} onClick={save}><Check size={14} /> Save crop</button></footer>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
 function readAccounts(): VertexAccount[] {
   try {
     const raw = storage.read<string>(ACCOUNTS_KEY, "");
@@ -6665,6 +6725,8 @@ function SettingsSurface({ settings, updateSetting, faqOpen, setFaqOpen, lang, o
   const [usernameDraft, setUsernameDraft] = useState("");
   const [bioDraft, setBioDraft] = useState("");
   const [bannerDraft, setBannerDraft] = useState("");
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const [cropTarget, setCropTarget] = useState<"avatar" | "banner">("avatar");
   const [deviceDraft, setDeviceDraft] = useState(settings.deviceName);
   const [passwordDraft, setPasswordDraft] = useState("");
   const [passwordSaved, setPasswordSaved] = useState(false);
@@ -6894,7 +6956,7 @@ function SettingsSurface({ settings, updateSetting, faqOpen, setFaqOpen, lang, o
             </div>
             <div className="win-settings-row setting-stack"><div><strong>Username</strong><small>Your public @username across McCrack</small></div><input className="setting-input" value={usernameDraft} onChange={(event) => setUsernameDraft(event.target.value.replace(/[^a-zA-Z0-9_-]/g, ""))} maxLength={24} placeholder="yourusername" aria-label="McCrack username" /></div>
             <div className="win-settings-row setting-stack"><div><strong>Bio</strong><small>Shown on your McCrack profile</small></div><textarea className="setting-input" value={bioDraft} onChange={(event) => setBioDraft(event.target.value.slice(0, 240))} maxLength={240} rows={3} aria-label="Profile bio" /></div>
-            <div className="win-settings-row setting-stack"><div><strong>Profile banner</strong><small>Shared with McCrack Chat and other account-aware apps</small></div><div className="profile-banner-settings">{bannerDraft ? <img src={bannerDraft} alt="Profile banner preview" /> : <span>No banner selected</span>}<label className="profile-avatar-upload"><Image size={14} /> Upload banner<input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void avatarFromFile(file).then(setBannerDraft); }} /></label></div></div>
+            <div className="win-settings-row setting-stack"><div><strong>Profile banner</strong><small>Shared with McCrack Chat and other account-aware apps</small></div><div className="profile-banner-settings">{bannerDraft ? <img src={bannerDraft} alt="Profile banner preview" /> : <span>No banner selected</span>}<label className="profile-avatar-upload"><Image size={14} /> Upload banner<input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) { setCropTarget("banner"); setCropFile(file); } }} /></label></div></div>
             <div className="setting-action-row"><button className="outline-button" onClick={saveProfile}>Save changes</button><span>Updates your shared McCrack profile.</span></div>
             {accountEmail && onSignOut ? <div className="setting-action-row"><button className="outline-button" onClick={onSignOut}>Sign out of McCrack</button><span>Your local guest profiles remain available.</span></div> : null}
           </section>
@@ -6907,7 +6969,7 @@ function SettingsSurface({ settings, updateSetting, faqOpen, setFaqOpen, lang, o
                   const file = event.target.files?.[0];
                   event.target.value = "";
                   if (!file || !onAvatarChange) return;
-                  void avatarFromFile(file).then(onAvatarChange);
+                  setCropTarget("avatar"); setCropFile(file);
                 }} />
               </label>
 
@@ -7097,6 +7159,7 @@ function SettingsSurface({ settings, updateSetting, faqOpen, setFaqOpen, lang, o
           ) : renderPane()}
         </div>
       </div>
+      {cropFile ? <ImageCropDialog file={cropFile} mode={cropTarget} onCancel={() => setCropFile(null)} onSave={(image) => { if (cropTarget === "avatar") onAvatarChange?.(image); else setBannerDraft(image); setCropFile(null); }} /> : null}
       {settings.tabHide && tabHidePreview && (() => {
         const img = settings.tabHideImages.find((item) => item.id === settings.tabHideImage) ?? settings.tabHideImages[0];
         if (!img) return null;
