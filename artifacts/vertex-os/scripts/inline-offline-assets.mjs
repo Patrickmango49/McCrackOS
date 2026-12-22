@@ -34,6 +34,7 @@ const APP_FILES = [
   "apps/music/web/index.html",
   "apps/music/web/mobile.html",
   "apps/youtube/public/index.html",
+  "browser-ui/index.html",
 ];
 
 const MIME = {
