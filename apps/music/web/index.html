@@ -832,7 +832,7 @@ function updateCurrent(song){updateMediaSession(song);$('#current-title').textCo
   function applyMusicTheme(){
     document.body.classList.toggle('theme-hazy',musicTheme==='hazy');
     document.body.classList.toggle('theme-starry-nights',musicTheme==='starry-nights');
-    $('[data-market-theme]').forEach(button=>button.classList.toggle('selected',button.dataset.marketTheme===musicTheme));
+    document.querySelectorAll('[data-market-theme]').forEach(button=>button.classList.toggle('selected',button.dataset.marketTheme===musicTheme));
   }
   function setMusicTheme(next){
     musicTheme=['hazy','starry-nights'].includes(next)?next:'default';
