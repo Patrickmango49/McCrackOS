@@ -478,14 +478,6 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
     setPlaying(g);
   }, []);
 
-  const createDesktopShortcut = useCallback((game: Ps5Game) => {
-    sfx("select");
-    window.dispatchEvent(new CustomEvent("vertex-ps5-create-shortcut", { detail: { id: game.id, name: game.name, cover: game.cover } }));
-    setStoreSelection(null);
-    setToast(`${game.name} shortcut added to desktop`);
-    window.setTimeout(() => setToast(null), 2400);
-  }, []);
-
   const uninstall = useCallback((game: Ps5Game) => {
     sfx("back");
     setOwned((prev) => {
@@ -498,7 +490,6 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
       writeArray(RECENT_KEY, next);
       return next;
     });
-    window.dispatchEvent(new CustomEvent("vertex-ps5-remove-shortcut", { detail: { id: game.id } }));
     if (playing?.id === game.id) setPlaying(null);
     setSelectedHomeId((id) => (id === game.id ? null : id));
     setUninstallTarget(null);
@@ -818,7 +809,7 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
                   <button type="button" className="icon-button close-button" onClick={() => { sfx("dialogClose"); setUninstallTarget(null); }} aria-label="Close"><X size={22} /></button>
                 </div>
                 <img className="panel-art" src={uninstallTarget.cover} alt="" />
-                <p className="muted-copy">This removes the game from your console Home screen and deletes its desktop shortcut. You can download it again from the Game Library any time.</p>
+                <p className="muted-copy">This removes the game from your console Home screen. You can download it again from the Game Library any time.</p>
                 <div className="form-actions">
                   <button type="button" className="secondary-button" onClick={() => { sfx("dialogClose"); setUninstallTarget(null); }}>Keep installed</button>
                   <button
@@ -841,7 +832,6 @@ export function Ps5EmulatorSurface({ surfaces }: { surfaces?: Ps5EmbeddedSurface
             onToggleFav={() => toggleFav(storeSelection.id)}
             onInstall={() => { install(storeSelection.id); setStoreSelection(null); }}
             onUninstall={() => { const g = storeSelection; setStoreSelection(null); setUninstallTarget(g); }}
-            onShortcut={() => createDesktopShortcut(storeSelection)}
             onLibrary={() => { setStoreSelection(null); setLibraryOpen(true); }}
             onLaunch={() => { const g = storeSelection; setStoreSelection(null); launch(g); }}
             onClose={() => { sfx("dialogClose"); setStoreSelection(null); }}
@@ -1047,14 +1037,13 @@ function downloadGameHtml(game: Ps5Game) {
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-function GameOptions({ game, owned, fav, onToggleFav, onInstall, onUninstall, onShortcut, onLibrary, onLaunch, onClose }: {
+function GameOptions({ game, owned, fav, onToggleFav, onInstall, onUninstall, onLibrary, onLaunch, onClose }: {
   game: Ps5Game;
   owned: boolean;
   fav: boolean;
   onToggleFav: () => void;
   onInstall: () => void;
   onUninstall: () => void;
-  onShortcut: () => void;
   onLibrary: () => void;
   onLaunch: () => void;
   onClose: () => void;
@@ -1090,7 +1079,6 @@ function GameOptions({ game, owned, fav, onToggleFav, onInstall, onUninstall, on
             <button type="button" className="secondary-button" onClick={download}><Download size={18} /> {downloaded ? "Saved to downloads" : "Download single HTML file"}</button>
             <button type="button" className="secondary-button" aria-pressed={fav} onClick={onToggleFav}><Star size={18} fill={fav ? "currentColor" : "none"} /> {fav ? "In favorites" : "Add to favorites"}</button>
             <button type="button" className="secondary-button" onClick={onLibrary}><PanelsTopLeft size={18} /> Game library</button>
-            <button type="button" className="secondary-button" onClick={onShortcut}><Monitor size={18} /> Add desktop shortcut</button>
             {owned ? (
               <button type="button" className="secondary-button" onClick={onUninstall}><Trash2 size={18} /> Uninstall</button>
             ) : null}
