@@ -1623,13 +1623,13 @@ onSessionClose: (peerCode) => {
   }, [phase, settings.idleLock]);
 
   function addToast(title: string, copy: string, href?: string, meta?: { conversationId?: string; senderId?: string }) {
-    if (/\b(link|url|website)\b/i.test(`${title} ${copy}`) && /\b(blocked|blocking|restricted|prevented)\b/i.test(`${title} ${copy}`)) return;
+    if (/\b(links?|urls?|websites?)\b/i.test(`${title} ${copy}`) && /\b(blocked|blocking|restricted|prevented)\b/i.test(`${title} ${copy}`)) return;
     const id = Date.now() + Math.random();
     setNotifications((items) => [{ id, title, copy, href, at: Date.now(), kind: title.toLowerCase().includes("call") ? "call" : title.toLowerCase().includes("friend") ? "friend" : "message", conversationId: meta?.conversationId, senderId: meta?.senderId }, ...items].slice(0, 30));
   }
 
   function toastPopup(title: string, copy: string, href?: string) {
-    if (/\b(link|url|website)\b/i.test(`${title} ${copy}`) && /\b(blocked|blocking|restricted|prevented)\b/i.test(`${title} ${copy}`)) return;
+    if (/\b(links?|urls?|websites?)\b/i.test(`${title} ${copy}`) && /\b(blocked|blocking|restricted|prevented)\b/i.test(`${title} ${copy}`)) return;
     const id = Date.now();
     setToasts((items) => [...items, { id, title, copy, href }]);
     window.setTimeout(() => setToasts((items) => items.filter((item) => item.id !== id)), 5000);
