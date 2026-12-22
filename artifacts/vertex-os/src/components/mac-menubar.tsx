@@ -28,7 +28,6 @@ export type MacMenuBarProps = {
   windows: MacWindowRef[];
   activeWindowId: string | null;
   unseen: number;
-  showIcons: boolean;
   onOpenApp: (id: string) => void;
   onFocusApp: (id: string) => void;
   onMinimizeApp: (id: string) => void;
@@ -39,7 +38,6 @@ export type MacMenuBarProps = {
   onNotifications: () => void;
   onRestart: () => void;
   onLock: () => void;
-  onToggleIcons: () => void;
   onHint: (title: string, copy: string) => void;
 };
 
@@ -116,10 +114,10 @@ function BatteryGlyph({ level, charging }: { level: number; charging: boolean })
 
 export function MacMenuBar(props: MacMenuBarProps) {
   const {
-    now, lang, appName, accountName, windows, activeWindowId, unseen, showIcons,
+    now, lang, appName, accountName, windows, activeWindowId, unseen,
     onOpenApp, onFocusApp, onMinimizeApp, onCloseApp,
     onAbout, onSettings, onLaunchpad, onNotifications, onRestart, onLock,
-    onToggleIcons, onHint,
+    onHint,
   } = props;
   const battery = useBattery();
   const [open, setOpen] = useState<string | null>(null);
@@ -190,7 +188,6 @@ export function MacMenuBar(props: MacMenuBarProps) {
   ];
 
   const view: MenuItem[] = [
-    { kind: "item", label: showIcons ? "Hide Desktop Icons" : "Show Desktop Icons", icon: Monitor, onSelect: onToggleIcons },
     { kind: "sep" },
     { kind: "item", label: "Enter Full Screen", icon: Monitor, onSelect: run(() => activeWindowId && onMinimizeApp(activeWindowId)) },
     { kind: "item", label: "Notification Centre", icon: Sparkles, onSelect: onNotifications },
