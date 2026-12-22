@@ -92,7 +92,7 @@ type ColorMode = "dark" | "light";
 type SystemStyle = "vertex" | "macos";
 type TabHideImage = { id: string; name: string; src: string };
 type SystemSettings = { accentTheme: "mono" | "blue"; optimized: boolean; idleLock: boolean; confirm: boolean; cloak: string; cloakName: string; cloakIcon: string; panicKey: string; panicUrl: string; adblock: boolean; adblockUrl: string; deviceName: string; colorMode: ColorMode; systemStyle: SystemStyle; fontStyle: string; tabHide: boolean; tabHideImage: string; tabHideImages: TabHideImage[] };
-const defaultSettings: SystemSettings = { accentTheme: "mono", optimized: false, idleLock: false, confirm: false, cloak: "none", cloakName: "McCrackOS", cloakIcon: "", panicKey: "`", panicUrl: "", adblock: false, adblockUrl: "", deviceName: "McCrack-PC", colorMode: "dark", systemStyle: "vertex", fontStyle: "quicksand", tabHide: false, tabHideImage: "iready", tabHideImages: [{ id: "black", name: "Black screen", src: "black" }, { id: "white", name: "White screen", src: "white" }, { id: "iready", name: "I-Ready", src: asset("images/tabhide-iready.png") }, { id: "classroom", name: "Home - Google Classroom", src: asset("images/tabhide-classroom.png") }] };
+const defaultSettings: SystemSettings = { accentTheme: "mono", optimized: false, idleLock: false, confirm: false, cloak: "none", cloakName: "McCrackOS", cloakIcon: "", panicKey: "`", panicUrl: "", adblock: false, adblockUrl: "", deviceName: "McCrack-PC", colorMode: "dark", systemStyle: "vertex", fontStyle: "quicksand", tabHide: false, tabHideImage: "iready", tabHideImages: [{ id: "black", name: "Black screen", src: "black" }, { id: "white", name: "White screen", src: "white" }, { id: "iready", name: "I-Ready", src: asset("images/tabhide-iready.png") }, { id: "classroom", name: "Home - Classroom", src: asset("images/tabhide-classroom.png") }] };
 const PASSWORD_KEY = "vertex-password";
 const PROFILE_KEY = "vertex-profile";
 const ACCOUNTS_KEY = "vertex-accounts";
@@ -289,7 +289,7 @@ const CLOAKS: Record<string, { title: string; icon: string }> = {
     title: "Google",
     icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAA5FBMVEVHcEz9SlD/TkL/RUH/RUD/RkP4gyr/SUX/Rj//SE3/Yjb/UDn/Szz9TFb/Yi7/WTT8TVn/cyf/Zi7/iRz/fSL/lRb/SEjeuwX/qQ7/nhP/tgv9TFX6yQj/wwn/zAffugr8zgb+zwnzzQb4ywkvhv82qo79zgQek+ApjurzzAPlywIvhv0qifjRyQEth/y5yAKnxwAoivaMxQUak94fj+hzxAtawxdawhgLpa4OncYVltc8wCobvFIMuWgHqp0KorWaxQEnvz4bvUwPumUNumQMumgIr4wIqaIRvFoNu2MKtnRJwh6BPIl6AAAATHRSTlMAWZDK7P8Orf//Gv///+b/5P7////4dor///8qmP/9K0j/tu7/DeYwRP//HWr/rv///v/b///+HMT///+XTvD/5f//yGzw///////mXfQ9oAAAAWBJREFUeAF0z1UCgCAQRdEZ7O7u/W9STPr93oMCcENi2Y5jWwRBM9fz7zl0QeCFcidRHLMeJAkRj6dZdom/0+Uu62FRlpcQQILsfFVfIrqE/wPWoWleEXstYutdgO9dP9wi++/VCt0dx0dwL5u4DvNyiaFywbB1WS6ymfp+rJSMM5g2H7fYjOCsi5wOIAiCKNhRnG1bazv/fG7erFW/VcNezFEsKWVVZk2bOVi0BVuawE9GbcGOJrxoD3DEZD5ZtAcLdsX9vvWSW/ZM5g+H7JnHhFMcsI+CPpwXVOGSBsT8+Xy9VX5qfQerC77yDP94rEvB8/VCscO4z1f49+db8D9BFJEQ6N64/0hyqhVV03hxIo7+eMNLhmnZimLLjut6msCKZ3qhR+wN0/f9IAjD0PV4kV3rW/QoXF5sC4+KcEAShMkWzBeQ+QaFLX5rKrOWzcQjsHbUgCJbThA4lmwXVv8BPaBVEHC66TMAAAAASUVORK5CYII=",
   },
-  classroom: { title: "Home - Google Classroom", icon: "https://www.gstatic.com/classroom/logo_square_rounded.svg" },
+  classroom: { title: "Home - Classroom", icon: "https://www.gstatic.com/classroom/logo_square_rounded.svg" },
 };
 
 const wallpapers: Wallpaper[] = [
@@ -1109,8 +1109,6 @@ function App() {
     return saved === "vertex-studio" || saved === "halloween" || saved === "singularity" || (!saved.startsWith("custom-") && !wallpapers.some((item) => item.id === saved) && !wallEngineEntries.some((item) => item.id === saved)) ? SEASON_WALLPAPER : saved;
   });
   const [iconSize, setIconSize] = useState<"small" | "medium" | "large">(() => storage.read("vertex-icon-size", "medium"));
-  const [showDesktopIcons, setShowDesktopIcons] = useState(() => storage.read("vertex-show-icons", false));
-  useEffect(() => { storage.write("vertex-show-icons", showDesktopIcons); }, [showDesktopIcons]);
   const [customCursor, setCustomCursor] = useState(() => storage.read("vertex-custom-cursor", false));
   const [pressFx, setPressFx] = useState(() => storage.read("vertex-press-fx", false));
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
@@ -1231,36 +1229,6 @@ storage.read("vertex-jarvis-installed", false));
     return apps.slice(0, 6).map((app) => app.id);
   });
   useEffect(() => { storage.write("vertex-desktop-apps", desktopApps); }, [desktopApps]);
-  const [ps5Shortcuts, setPs5Shortcuts] = useState<Ps5DesktopShortcut[]>(() => storage.read("vertex-ps5-desktop-shortcuts", []));
-  useEffect(() => {
-    const addShortcut = (event: Event) => {
-      const shortcut = (event as CustomEvent<Ps5DesktopShortcut>).detail;
-      if (!shortcut?.id || !shortcut.name || !shortcut.cover) return;
-      setShowDesktopIcons(true);
-      storage.write("vertex-show-icons", true);
-      setPs5Shortcuts((previous) => {
-        const next = [shortcut, ...previous.filter((item) => item.id !== shortcut.id)].slice(0, 48);
-        storage.write("vertex-ps5-desktop-shortcuts", next);
-        return next;
-      });
-    };
-    const removeShortcut = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
-      if (!id) return;
-      setPs5Shortcuts((previous) => {
-        if (!previous.some((item) => item.id === id)) return previous;
-        const next = previous.filter((item) => item.id !== id);
-        storage.write("vertex-ps5-desktop-shortcuts", next);
-        return next;
-      });
-    };
-    window.addEventListener("vertex-ps5-create-shortcut", addShortcut);
-    window.addEventListener("vertex-ps5-remove-shortcut", removeShortcut);
-    return () => {
-      window.removeEventListener("vertex-ps5-create-shortcut", addShortcut);
-      window.removeEventListener("vertex-ps5-remove-shortcut", removeShortcut);
-    };
-  }, []);
   const [appOverrides, setAppOverrides] = useState<Record<string, AppOverride>>(() => {
     const saved = storage.read<Record<string, AppOverride>>("vertex-app-overrides", {});
     if (storage.read("mccrack-dock-v1-migrated", false)) return saved;
@@ -1655,11 +1623,13 @@ onSessionClose: (peerCode) => {
   }, [phase, settings.idleLock]);
 
   function addToast(title: string, copy: string, href?: string, meta?: { conversationId?: string; senderId?: string }) {
+    if (/\b(link|url|website)\b/i.test(`${title} ${copy}`) && /\b(blocked|blocking|restricted|prevented)\b/i.test(`${title} ${copy}`)) return;
     const id = Date.now() + Math.random();
     setNotifications((items) => [{ id, title, copy, href, at: Date.now(), kind: title.toLowerCase().includes("call") ? "call" : title.toLowerCase().includes("friend") ? "friend" : "message", conversationId: meta?.conversationId, senderId: meta?.senderId }, ...items].slice(0, 30));
   }
 
   function toastPopup(title: string, copy: string, href?: string) {
+    if (/\b(link|url|website)\b/i.test(`${title} ${copy}`) && /\b(blocked|blocking|restricted|prevented)\b/i.test(`${title} ${copy}`)) return;
     const id = Date.now();
     setToasts((items) => [...items, { id, title, copy, href }]);
     window.setTimeout(() => setToasts((items) => items.filter((item) => item.id !== id)), 5000);
@@ -2687,7 +2657,6 @@ onSessionClose: (peerCode) => {
           windows={windows.filter((w) => !w.minimized).map((w) => ({ id: w.id, title: getApp(w.id, appOverrides).title }))}
           activeWindowId={activeWindow}
           unseen={unseenNotifications}
-          showIcons={showDesktopIcons}
           onOpenApp={(id) => toggleApp(id as AppId)}
           onFocusApp={(id) => setActiveWindow(id as AppId)}
           onMinimizeApp={(id) => minimizeWindow(id as AppId)}
@@ -2698,133 +2667,12 @@ onSessionClose: (peerCode) => {
           onNotifications={() => markNotificationsRead()}
           onRestart={() => { setStartOpen(false); restart(); }}
           onLock={() => { setStartOpen(false); setDrawerOpen(false); setWindows([]); setActiveWindow(null); setPhase("lock"); }}
-          onToggleIcons={() => setShowDesktopIcons((visible) => { const next = !visible; storage.write("vertex-show-icons", next); return next; })}
           onHint={(title, copy) => addToast(title, copy)}
         /> : null}
         
 
 
-        <div className={`desktop-grid ${showDesktopIcons ? "" : "hidden"}`} ref={desktopGridRef} aria-label="Desktop applications" onDragOver={(event) => { event.preventDefault(); }} onDrop={(event) => {
-          const id = event.dataTransfer.getData("text/plain");
-          if (id && apps.some((app) => app.id === id)) addToDesktop(id as AppId);
-          setDragId(null);
-        }}>
-          {desktopApps.map((appId, index) => {
-            const app = getApp(appId, appOverrides);
-            const cell = desktopPlacements[appId] ?? index;
-            const key = appId as string;
-            const point = desktopFreePositions[key] ?? { x: 12 + (cell % 6) * 116, y: 12 + Math.floor(cell / 6) * 124 };
-            return <button key={appId} className="desktop-icon" draggable={false} onClick={() => {
-                if (suppressDesktopClickRef.current === key) { suppressDesktopClickRef.current = null; return; }
-                toggleApp(appId);
-              }} style={{ left: point.x, top: point.y, position: "absolute" }}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                const rect = desktopGridRef.current?.getBoundingClientRect();
-                if (!rect) return;
-                desktopDragRef.current = { id: key, pointerId: event.pointerId, startClientX: event.clientX, startClientY: event.clientY, startLeft: point.x, startTop: point.y, moved: false };
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerMove={(event) => {
-                const drag = desktopDragRef.current;
-                if (!drag || drag.id !== key || drag.pointerId !== event.pointerId) return;
-                const rect = desktopGridRef.current?.getBoundingClientRect();
-                if (!rect) return;
-                const dx = drag.startLeft + event.clientX - drag.startClientX;
-                const dy = drag.startTop + event.clientY - drag.startClientY;
-                if (!drag.moved && Math.hypot(event.clientX - drag.startClientX, event.clientY - drag.startClientY) > 4) drag.moved = true;
-                if (drag.moved) event.preventDefault();
-                const maxX = Math.max(0, rect.width - event.currentTarget.offsetWidth);
-                const maxY = Math.max(0, rect.height - event.currentTarget.offsetHeight);
-                setDesktopFreePositions((prev) => ({ ...prev, [key]: { x: Math.max(0, Math.min(maxX, dx)), y: Math.max(0, Math.min(maxY, dy)) } }));
-              }}
-              onPointerUp={(event) => {
-                const drag = desktopDragRef.current;
-                if (drag?.id === key && drag.pointerId === event.pointerId) {
-                  if (drag.moved) {
-                    suppressDesktopClickRef.current = key;
-                    const rect = desktopGridRef.current?.getBoundingClientRect();
-                    if (rect) {
-                      const finalX = drag.startLeft + event.clientX - drag.startClientX;
-                      const finalY = drag.startTop + event.clientY - drag.startClientY;
-                      const snapped = snapDesktopPoint(finalX, finalY,
-                        Math.max(0, rect.width - event.currentTarget.offsetWidth),
-                        Math.max(0, rect.height - event.currentTarget.offsetHeight));
-                      setDesktopFreePositions((prev) => ({ ...prev, [key]: snapped }));
-                    }
-                  }
-                  desktopDragRef.current = null;
-                }
-              }}
-              onPointerCancel={() => { if (desktopDragRef.current?.id === key) desktopDragRef.current = null; }}
-              onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); openAppMenu(appId, event.clientX, event.clientY); }}
-              data-testid={`button-desktop-${appId}`}>
-              <span className="icon-tile"><AppIcon app={app} size={22} /></span>
-              <span className="desktop-icon-label">{app.title}</span>
-            </button>;
-          })}
-          {ps5Shortcuts.map((shortcut, index) => {
-            const key = `ps5:${shortcut.id}`;
-            const fallback = { x: 12 + ((desktopApps.length + index) % 6) * 116, y: 12 + Math.floor((desktopApps.length + index) / 6) * 124 };
-            const point = desktopFreePositions[key] ?? fallback;
-            const openShortcutGame = () => {
-              localStorage.setItem("vertex-ps5-launch-request", shortcut.id);
-              window.dispatchEvent(new CustomEvent("vertex-ps5-launch-game", { detail: { id: shortcut.id } }));
-              if (windows.some((item) => item.id === "games")) {
-                setWindows((items) => items.map((item) => item.id === "games" ? { ...item, minimized: false } : item));
-                setActiveWindow("games");
-              } else {
-                toggleApp("games");
-              }
-            };
-            return <button key={shortcut.id} className="desktop-icon ps5-game-desktop-icon" draggable={false} onClick={() => {
-                if (suppressDesktopClickRef.current === key) { suppressDesktopClickRef.current = null; return; }
-                openShortcutGame();
-              }}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                const rect = desktopGridRef.current?.getBoundingClientRect();
-                if (!rect) return;
-                desktopDragRef.current = { id: key, pointerId: event.pointerId, startClientX: event.clientX, startClientY: event.clientY, startLeft: point.x, startTop: point.y, moved: false };
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerMove={(event) => {
-                const drag = desktopDragRef.current;
-                if (!drag || drag.id !== key || drag.pointerId !== event.pointerId) return;
-                const rect = desktopGridRef.current?.getBoundingClientRect();
-                if (!rect) return;
-                const dx = drag.startLeft + event.clientX - drag.startClientX;
-                const dy = drag.startTop + event.clientY - drag.startClientY;
-                if (!drag.moved && Math.hypot(event.clientX - drag.startClientX, event.clientY - drag.startClientY) > 4) drag.moved = true;
-                if (drag.moved) event.preventDefault();
-                setDesktopFreePositions((prev) => ({ ...prev, [key]: { x: Math.max(0, Math.min(Math.max(0, rect.width - event.currentTarget.offsetWidth), dx)), y: Math.max(0, Math.min(Math.max(0, rect.height - event.currentTarget.offsetHeight), dy)) } }));
-              }}
-              onPointerUp={(event) => {
-                const drag = desktopDragRef.current;
-                if (drag?.id === key && drag.pointerId === event.pointerId) {
-                  if (drag.moved) {
-                    suppressDesktopClickRef.current = key;
-                    const rect = desktopGridRef.current?.getBoundingClientRect();
-                    if (rect) {
-                      const finalX = drag.startLeft + event.clientX - drag.startClientX;
-                      const finalY = drag.startTop + event.clientY - drag.startClientY;
-                      const snapped = snapDesktopPoint(finalX, finalY,
-                        Math.max(0, rect.width - event.currentTarget.offsetWidth),
-                        Math.max(0, rect.height - event.currentTarget.offsetHeight));
-                      setDesktopFreePositions((prev) => ({ ...prev, [key]: snapped }));
-                    }
-                  }
-                  desktopDragRef.current = null;
-                }
-              }}
-              onPointerCancel={() => { if (desktopDragRef.current?.id === key) desktopDragRef.current = null; }}
-              onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setPs5Shortcuts((previous) => { const next = previous.filter((item) => item.id !== shortcut.id); storage.write("vertex-ps5-desktop-shortcuts", next); return next; }); }}
-              style={{ left: point.x, top: point.y, position: "absolute" }} title={`Play ${shortcut.name}`}>
-              <span className="icon-tile"><img className="ps5-desktop-shortcut-cover" src={shortcut.cover} alt="" /></span>
-              <span>{shortcut.name}</span>
-            </button>;
-          })}
-        </div>
+        
         <WindowLayer onSignOut={handleMcCrackSignOut} windows={windows} activeWindow={activeWindow} onFocus={setActiveWindow} onClose={closeWindow} onMinimize={minimizeWindow} onMaximize={toggleMaximize} onMove={moveWindow} settings={settings} updateSetting={updateSetting} faqOpen={faqOpen} setFaqOpen={setFaqOpen} lang={chosenLang} onLanguagePick={pickLanguage} onPanic={redirectPanic} onTrackChange={setCurrentTrack} translucent={translucentTB} onTranslucent={setTranslucentTB} onApplyWallpaper={applyWallEngine} appliedWallpaper={wallpaper} appliedLockWallpaper={lockWallpaper} onNotify={addToast} wppInstalled={wppInstalled} onInstallPicker={() => { installWallpaperPicker(); setStartOpen(false); setDrawerOpen(false); addToast("Quick Wallpaper Picker", "Installed — press Alt+W to open it."); }} onJarvisInstall={() => setJarvisInstalled(true)} jarvisInstalled={jarvisInstalled} onFsociety={setFsocietyOverride} appOverrides={appOverrides} activeAccount={activeAccount} onAvatarChange={updateActiveAvatar} onAccountChange={updateActiveAccount} />
 
         <div className={`tb-hotzone tb-hotzone--${taskbarPos}`} aria-hidden="true" />
@@ -3041,7 +2889,6 @@ onSessionClose: (peerCode) => {
               <button onClick={() => { setIconSize("small"); storage.write("vertex-icon-size", "small"); setContextMenu(null); }}><span className="context-menu-checkmark">{iconSize === "small" ? <Check size={12} /> : null}</span> {t("ctx.iconSmall")}</button>
             </div>
           </span>
-          <button aria-pressed={showDesktopIcons} onClick={() => { setShowDesktopIcons((visible) => { const value = !visible; storage.write("vertex-show-icons", value); return value; }); setContextMenu(null); }}><span className="context-menu-checkmark">{showDesktopIcons ? <Check size={12} /> : null}</span> {showDesktopIcons ? "Hide desktop icons" : "Show desktop icons"}</button>
           <button onClick={() => { setContextMenu(null); toggleApp("wallpaper-engine"); }}><Image size={15} /> {t("ctx.openWallEngine")}</button>
           <button onClick={() => { setContextMenu(null); setPersonalizeOpen(true); }}><Palette size={15} /> {t("ctx.personalize")}</button>
           <button onClick={() => { setContextMenu(null); addToast(t("ctx.refreshTitle"), t("ctx.refreshCopy")); }}><RotateCcw size={15} /> {t("ctx.refreshSystem")}</button>
