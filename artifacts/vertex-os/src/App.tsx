@@ -83,7 +83,6 @@ const NETFLIX_APP_ICON = "https://cdn.simpleicons.org/netflix/E50914";
 const isGitHubPages = import.meta.env.BASE_URL.startsWith("/vertexosweb");
 type WallpaperId = "vertex-studio" | "halloween" | "macos-default" | "macos-lock" | "singularity" | "snake-skeleton" | "snow-fox" | "cine55" | "gojo" | "rainy-city" | "green-anime" | "brother" | "99-med" | "gojo-sukuna" | "sukuna-fire" | "desktop-lines" | "skello" | "we-black-hole" | "we-snow-fox" | "we-gojo-sukuna" | "we-sukuna-fire" | "we-cine-55" | "we-snake" | "we-green-anime" | "we-brother" | "we-gojo" | "we-rainy-city" | "we-desktop-lines" | "we-skello" | "we-99-med" | "we-45e33" | "we-f1-formula" | "we-hunt-shadow-2" | "we-minecraft-01" | "we-minecraft-02" | "we-minecraft-03" | "we-monkey" | "we-supra-drift" | "we-yuji-52" | "we-cozy-fox" | "we-yuta" | "we-bmw-car-driving" | "we-eyes-toward-heaven" | "we-goku-ultra" | "we-galaxy-eyes" | "we-celestial-battle" | "we-tess-kotkin" | "we-yuta-rika" | "we-satoru-gojo" | "we-dark-angel" | "we-makima-devilish" | "we-makima-burning" | "we-haimiya-mio" | "we-toji" | "we-mamonir" | "we-lantern-festival" | "we-miyabi" | "we-qingxiao" | "we-megumin" | "we-odette" | "we-blue-sky" | "we-frutiger" | "we-synthwave-dmc" | "we-zankou" | "we-ghost-rider" | "we-molala" | "we-dark-king" | "we-celestial-veil" | "we-miku-nakano" | "we-gotoubun" | "we-quintuplets" | "we-black-silk-waves" | "we-blue-dragon-logo" | "we-astra-yao" | "we-luo-tianyi-christmas" | "we-mc-northern-light" | "we-mc-falling-snow" | "we-mc-aquarium" | "we-mc-holiday-heart" | "we-mc-fireplace" | "we-mc-panels" | "we-mc-cherry-blossom" | "we-mc-raindrops" | "we-silver-surfer" | "we-girl-behind-curtains" | "we-vagabond-miyamoto" | "we-itachi-crow" | "we-gojo-hollow" | "we-quintuplets-sister" | "we-yuta-okkotsu" | "we-gojo-vs-sukuna-2" | "we-gojo-cursed-world" | "we-gojo-six-eyes" | "we-frieren-blue-horizon" | "we-frieren-blooming-stream" | "we-nissan-skyline-r33-mc" | "we-torii";
 type AppId = "hub" | "spicetify" | "browser" | "roblox" | "messages" | "vertube" | "movies" | "settings" | "games" | "translucenttb" | "wallpaper-engine" | "minecraft" | "rainmeter" | "terminal" | "calculator" | "camera" | "gallery" | "ghostview" | "links" | "discord" | "vcloud" | "admin" | "appmaker" | string & {};
-type Ps5DesktopShortcut = { id: string; name: string; cover: string };
 type TaskbarPos = "bottom" | "top" | "left" | "right";
 type WindowRect = { x: number; y: number; w: number; h: number };
 type WindowState = { id: AppId; minimized: boolean; maximized: boolean; rect: WindowRect; prevRect: WindowRect | null; snapSide?: "left" | "right"; closingAt?: number };
@@ -197,25 +196,6 @@ function readAccounts(): VertexAccount[] {
     }
   } catch { /* ignore */ }
   return [];
-}
-
-const DROP_GRID_COLS = 8;
-const DROP_CELL_W = 94;
-const DROP_CELL_H = 104;
-
-// Keep desktop shortcuts aligned to a predictable grid while allowing free placement.
-function snapDesktopPoint(x: number, y: number, maxX: number, maxY: number) {
-  const mobile = typeof window !== "undefined" && window.innerWidth <= 800;
-  const stepX = mobile ? 104 : 116;
-  const stepY = mobile ? 112 : 124;
-  const originX = 12;
-  const originY = 12;
-  const snappedX = originX + Math.round((Math.max(0, x) - originX) / stepX) * stepX;
-  const snappedY = originY + Math.round((Math.max(0, y) - originY) / stepY) * stepY;
-  return {
-    x: Math.max(0, Math.min(Math.max(0, maxX), snappedX)),
-    y: Math.max(0, Math.min(Math.max(0, maxY), snappedY)),
-  };
 }
 
 function defaultWindowRect(index: number): WindowRect {
@@ -1218,17 +1198,6 @@ storage.read("vertex-jarvis-installed", false));
     ...baseApps,
     ...customApps.map((item) => ({ id: item.id as AppId, title: item.name, subtitle: item.folder?.trim() || "Custom proxied app", icon: Globe, iconImg: item.icon || asset("images/links.svg"), pinned: Boolean(item.pinned), squircle: true })),
   ], [customApps]);
-  const [desktopApps, setDesktopApps] = useState<AppId[]>(() => {
-    try {
-      const raw = localStorage.getItem("vertex-desktop-apps");
-      if (raw !== null) {
-        const saved = JSON.parse(raw) as AppId[];
-        return Array.isArray(saved) ? saved.filter((id) => apps.some((app) => app.id === id)) : [];
-      }
-    } catch { /* use the first-run defaults if the saved list is unreadable */ }
-    return apps.slice(0, 6).map((app) => app.id);
-  });
-  useEffect(() => { storage.write("vertex-desktop-apps", desktopApps); }, [desktopApps]);
   const [appOverrides, setAppOverrides] = useState<Record<string, AppOverride>>(() => {
     const saved = storage.read<Record<string, AppOverride>>("vertex-app-overrides", {});
     if (storage.read("mccrack-dock-v1-migrated", false)) return saved;
@@ -1266,14 +1235,8 @@ storage.read("vertex-jarvis-installed", false));
   const appMenuRef = useRef<HTMLDivElement>(null);
   const [renameValue, setRenameValue] = useState("");
   const [iconUrl, setIconUrl] = useState("");
-  const [dragId, setDragId] = useState<AppId | null>(null);
   const [dockOrder, setDockOrder] = useState<AppId[]>(() => storage.read<AppId[]>("vertex-dock-order", []));
   const [dockDragId, setDockDragId] = useState<AppId | null>(null);
-  const [placedCells, setPlacedCells] = useState<Record<string, number>>(() => storage.read<Record<string, number>>("vertex-desktop-cells", {}));
-  const [desktopFreePositions, setDesktopFreePositions] = useState<Record<string, { x: number; y: number }>>(() => storage.read("vertex-desktop-free-positions", {}));
-  const desktopDragRef = useRef<{ id: string; pointerId: number; startClientX: number; startClientY: number; startLeft: number; startTop: number; moved: boolean } | null>(null);
-  const suppressDesktopClickRef = useRef<string | null>(null);
-  const desktopGridRef = useRef<HTMLDivElement>(null);
   const [translucentTB, setTranslucentTB] = useState<boolean>(() => storage.read("vertex-translucenttb", false) !== false);
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeWindow, setActiveWindow] = useState<AppId | null>(null);
@@ -1524,33 +1487,6 @@ onSessionClose: (peerCode) => {
     return filteredApps.filter((app) => activeSection.ids.includes(app.id));
   }, [filteredApps, activeSection]);
 
-  const desktopPlacements = useMemo(() => {
-    const map: Record<string, number> = {};
-    const taken = new Set<number>();
-    desktopApps.forEach((appId) => {
-      const cell = placedCells[appId];
-      if (cell !== undefined) { map[appId] = cell; taken.add(cell); }
-    });
-    let autoIndex = 0;
-    desktopApps.forEach((appId) => {
-      if (map[appId] !== undefined) return;
-      let free = -1;
-      let cell = -1;
-      while (free < autoIndex) { cell += 1; if (!taken.has(cell)) free += 1; }
-      map[appId] = cell;
-      taken.add(cell);
-      autoIndex += 1;
-    });
-    return map;
-  }, [desktopApps, placedCells]);
-
-  useEffect(() => {
-    storage.write("vertex-desktop-cells", placedCells);
-  }, [placedCells]);
-  useEffect(() => {
-    storage.write("vertex-desktop-free-positions", desktopFreePositions);
-  }, [desktopFreePositions]);
-
   useEffect(() => {
     storage.write("vertex-translucenttb", translucentTB);
   }, [translucentTB]);
@@ -1756,7 +1692,6 @@ onSessionClose: (peerCode) => {
       if (prefs?.wallpaper) setWallpaper(prefs.wallpaper as WallpaperId);
       if (prefs?.lockWallpaper) setLockWallpaper(prefs.lockWallpaper as WallpaperId);
       if (Array.isArray(prefs?.dockOrder)) setDockOrder(prefs.dockOrder as AppId[]);
-      if (prefs?.placedCells && typeof prefs.placedCells === "object") setPlacedCells(prefs.placedCells);
       cloudPrefsReady.current = true;
     }).catch((error) => {
       if (alive) { cloudPrefsReady.current = true; addToast("Cloud settings unavailable", error instanceof Error ? error.message : "Local settings will continue to work."); }
@@ -1772,11 +1707,10 @@ onSessionClose: (peerCode) => {
         wallpaper,
         lockWallpaper,
         dockOrder: dockOrder as string[],
-        placedCells,
       }).catch((error) => addToast("Cloud sync failed", error instanceof Error ? error.message : "Your local settings are still saved."));
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [activeAccount?.authUserId, settings, wallpaper, lockWallpaper, dockOrder, placedCells]);
+  }, [activeAccount?.authUserId, settings, wallpaper, lockWallpaper, dockOrder]);
 
   // Keep the OS profile in step with the same Supabase session used by McCrack Chat.
   useEffect(() => {
@@ -2280,49 +2214,6 @@ onSessionClose: (peerCode) => {
     setIconUrl(ov.iconUrl ?? "");
     setAppMenuMode("default");
     setAppMenu({ appId, x, y });
-  }
-
-  function removeFromDesktop(appId: AppId) {
-    setAppMenu(null);
-    const next = desktopApps.filter((id) => id !== appId);
-    setDesktopApps(next);
-    storage.write("vertex-desktop-apps", next);
-    setPlacedCells((prev) => {
-      const copy = { ...prev };
-      delete copy[appId];
-      return copy;
-    });
-  }
-
-  function dropCell(clientX: number, clientY: number): number {
-    const el = desktopGridRef.current;
-    if (!el) return 0;
-    const rect = el.getBoundingClientRect();
-    const col = Math.max(0, Math.min(DROP_GRID_COLS - 1, Math.floor((clientX - rect.left) / DROP_CELL_W)));
-    const row = Math.max(0, Math.floor((clientY - rect.top) / DROP_CELL_H));
-    return row * DROP_GRID_COLS + col;
-  }
-
-  function placeAt(appId: AppId, cell: number) {
-    setPlacedCells((prev) => {
-      const map = { ...prev };
-      const old = map[appId];
-      if (old === cell) return prev;
-      map[appId] = cell;
-      const occupant = Object.keys(map).find((key) => key !== appId && map[key] === cell);
-      if (occupant) {
-        if (old !== undefined) map[occupant] = old;
-        else delete map[occupant];
-      }
-      return map;
-    });
-  }
-
-  function addToDesktop(appId: AppId) {
-    if (desktopApps.includes(appId)) return;
-    const next = [...desktopApps, appId];
-    setDesktopApps(next);
-    storage.write("vertex-desktop-apps", next);
   }
 
   function restart() {
@@ -2908,7 +2799,6 @@ onSessionClose: (peerCode) => {
             {isPinned(appMenu.appId)
               ? <button className="app-menu-item" onClick={() => saveOverride(appMenu.appId, { pinned: false })}><PinOff size={14} /> {t("appMenu.unpinTaskbar")}</button>
               : <button className="app-menu-item" onClick={() => saveOverride(appMenu.appId, { pinned: true })}><Pin size={14} /> {t("appMenu.pinTaskbar")}</button>}
-            <button className="app-menu-item danger" onClick={() => removeFromDesktop(appMenu.appId)}><X size={14} /> {t("appMenu.removeDesktop")}</button>
           </>}
         </div>}
 
