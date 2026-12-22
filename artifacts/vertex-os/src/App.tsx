@@ -1763,28 +1763,6 @@ onSessionClose: (peerCode) => {
     return () => window.removeEventListener("vertex-set-password", onSetAccountPassword);
   }, [activeAccount, accounts]);
 
-  useEffect(() => {
-    if (phase !== "desktop") return;
-    try {
-      const shown = Number(sessionStorage.getItem("vertex-lf-promos") || "0");
-      if (shown >= 3) return;
-      const draft: { title: string; copy: string }[] = [
-        { title: "Link Finder — McCrackOS", copy: "School site blocked? Find a link that isn't caught yet, for free." },
-        { title: "New: Link Finder", copy: "Map of what your filter blocks + fresh, unblocked portal links." },
-        { title: "McCrackOS · Beta Program", copy: "Unblocked games + BETA build — grab a link, no install." },
-      ];
-      const slots = [8000, 70000, 140000];
-      const timers = slots.map((delay, i) => window.setTimeout(() => {
-        if (shown >= 3) return;
-        if (i >= draft.length) return;
-        const item = draft[i];
-        toastPopup(item.title, item.copy, "https://link-finder.netlify.app/");
-        try { sessionStorage.setItem("vertex-lf-promos", String(Math.min(3, shown + i + 1))); } catch { /* noop */ }
-      }, delay));
-      return () => timers.forEach((id) => window.clearTimeout(id));
-    } catch { return undefined; }
-  }, [phase]);
-
   function chooseLanguage(next: Lang) {
     saveLang(next);
     setChosenLang(next);
