@@ -513,17 +513,80 @@ function standaloneProxyUrl(target: string): string {
 }
 
 function StandaloneFileBrowser() {
-  // file:// pages cannot register a service worker, which Scramjet requires.
-  // Use the hosted browser-only route (not the desktop home page) so the full
-  // browser remains functional in the downloadable one-file OS.
+  const assets = (globalThis as { __VERTEX_ASSETS__?: Record<string, string> }).__VERTEX_ASSETS__;
+  const browserUi = assets?.["browser-ui/index.html"] ?? "about:blank";
+  const [currentUrl, setCurrentUrl] = useState("");
+  const [uiTop, setUiTop] = useState(102);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [history, setHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const uiRef = useRef<HTMLIFrameElement | null>(null);
+  const postToUi = (type: string, detail: Record<string, unknown> = {}) => {
+    uiRef.current?.contentWindow?.postMessage({ source: "mccrack-cos-browser", type, ...detail }, "*");
+  };
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== uiRef.current?.contentWindow) return;
+      if (event.origin !== "null" && event.origin !== location.origin) return;
+      const data = event.data as { source?: string; type?: string; url?: string; top?: number };
+      if (data?.source !== "mccrack-browser-ui") return;
+      if (data.type === "workspace-offset" && typeof data.top === "number" && Number.isFinite(data.top)) {
+        setUiTop(Math.max(0, Math.min(240, data.top)));
+      } else if (data.type === "settings-open") {
+        setSettingsOpen(true);
+      } else if (data.type === "settings-close") {
+        setSettingsOpen(false);
+      } else if (data.type === "ui-ready") {
+        postToUi("status", { status: "ready", message: "" });
+        if (currentUrl) postToUi("url", { url: currentUrl });
+      } else if (data.type === "navigate" && typeof data.url === "string") {
+        const next = normalizeAddress(data.url);
+        if (!next) return;
+        setHistory((items) => [...items.slice(0, historyIndex + 1), next]);
+        setHistoryIndex((index) => index + 1);
+        setCurrentUrl(next);
+        setReloadKey((key) => key + 1);
+        postToUi("url", { url: next });
+      } else if (data.type === "back" && historyIndex > 0) {
+        const nextIndex = historyIndex - 1;
+        setHistoryIndex(nextIndex);
+        setCurrentUrl(history[nextIndex]);
+        setReloadKey((key) => key + 1);
+        postToUi("url", { url: history[nextIndex] });
+      } else if (data.type === "forward" && historyIndex < history.length - 1) {
+        const nextIndex = historyIndex + 1;
+        setHistoryIndex(nextIndex);
+        setCurrentUrl(history[nextIndex]);
+        setReloadKey((key) => key + 1);
+        postToUi("url", { url: history[nextIndex] });
+      } else if (data.type === "reload") {
+        setReloadKey((key) => key + 1);
+      } else if (data.type === "home") {
+        setCurrentUrl("");
+        setHistory([]);
+        setHistoryIndex(-1);
+        setReloadKey((key) => key + 1);
+        postToUi("status", { status: "ready", message: "" });
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [currentUrl, history, historyIndex]);
+  const proxiedUrl = currentUrl ? standaloneProxyUrl(currentUrl) : "about:blank";
   return (
-    <iframe
-      className="browser-file-frame"
-      src="https://raw.githack.com/Patrickmango49/McCrackOS/main/browser-ui/index.html"
-      title="McCrack Browser"
-      allow="autoplay; clipboard-read; clipboard-write; fullscreen; camera; microphone; encrypted-media; picture-in-picture"
-      allowFullScreen
-    />
+    <div className="browser-root browser-mccrack-shell">
+      <iframe ref={uiRef} className="browser-ui-shell" src={browserUi} title="McCrack Browser" allow="clipboard-read; clipboard-write" />
+      {currentUrl ? (
+        <div className="browser-proxy-layer" style={{ top: uiTop, display: settingsOpen ? "none" : undefined }}>
+          <iframe key={reloadKey} className="browser-frame" src={proxiedUrl} title="Proxied page"
+            allow="autoplay; clipboard-read; clipboard-write; camera; microphone; fullscreen; gamepad; encrypted-media" allowFullScreen />
+        </div>
+      ) : null}
+      {!assets?.["browser-ui/index.html"] ? (
+        <div className="browser-proxy-error"><p>The bundled McCrack Browser interface is missing from this HTML build. Download the latest McCrackOS.html bundle.</p></div>
+      ) : null}
+    </div>
   );
 }
 
