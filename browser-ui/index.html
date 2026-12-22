@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0c10">
 <title>McCrack Browser</title>
-<link rel="icon" href="../assets/favicon.png">
+<link rel="icon" href="https://raw.githubusercontent.com/Patrickmango49/McCrack/refs/heads/main/assets/icons/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -122,7 +122,7 @@
 (() => {
  const $=id=>document.getElementById(id);
  const STORAGE_KEY="mccrack-browser-settings-v2";
- const host=(type,detail={})=>parent.postMessage({source:"mccrack-browser-ui",type,...detail},location.origin);
+ const host=(type,detail={})=>parent.postMessage({source:"mccrack-browser-ui",type,...detail},location.protocol==="data:"?"*":location.origin);
  const presets={
   midnight:{bg:"#080808",surface:"rgba(21,21,21,.82)",surface2:"rgba(36,36,36,.88)",border:"rgba(255,255,255,.12)",text:"#f6f6f6",muted:"#a0a0a0",accent:"#eeeeee",accent2:"#bdbdbd",glow:"rgba(255,255,255,.14)"},
   xbox:{bg:"#070d09",surface:"rgba(13,25,17,.82)",surface2:"rgba(24,43,28,.86)",border:"rgba(200,255,210,.12)",text:"#f4fff5",muted:"#a4b9a8",accent:"#36d85c",accent2:"#a3ffb3",glow:"rgba(40,220,90,.22)"},
@@ -217,7 +217,7 @@
  function closeSettings(){shade.classList.remove("open");shade.setAttribute("aria-hidden","true");host("settings-close");$("settingsBtn").focus()}
  function setSetting(k,v){settings[k]=v;applySettings()}
  window.addEventListener("message",event=>{
-  if(event.origin!==location.origin||event.source!==parent)return;
+  if(event.source!==parent||(location.protocol!=="data:"&&event.origin!==location.origin&&event.origin!=="null"))return;
   const data=event.data;if(!data||data.source!=="mccrack-cos-browser")return;
   if(data.type==="status"){
    $("status").textContent=data.status==="booting"?"Starting secure proxy…":data.status==="error"?(data.message||"Proxy error"):((tabs[active]&&tabs[active].url)?"Connected":"Ready when you are");
